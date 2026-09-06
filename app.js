@@ -56,8 +56,8 @@ function refreshConnectionUI() {
 }
 
 function renderOptimizedPrompt(content) {
-  const panel=document.getElementById('optimizedPrompt'),section=document.createElement('section'),label=document.createElement('label'),text=document.createElement('p');
-  label.textContent='优化后的完整 Prompt';text.textContent=content;section.append(label,text);panel.replaceChildren(section);
+  const panel=document.getElementById('optimizedPrompt'),section=document.createElement('section'),label=document.createElement('span'),text=document.createElement('p');
+  label.className='result-label';label.textContent='优化后的完整 Prompt';text.textContent=content;section.append(label,text);panel.replaceChildren(section);
 }
 
 async function loadCurrentUser() {
@@ -150,6 +150,7 @@ document.getElementById('randomExplore').addEventListener('click', () => {
   cards.sort(() => Math.random() - .5).forEach(card => document.getElementById('gallery').appendChild(card));
   showToast('灵感已刷新', '为你重新排列了一组案例');
 });
+document.getElementById('notificationsBtn').addEventListener('click',()=>showToast('暂无新通知','上传、优化和生成结果会在这里提醒你'));
 
 document.querySelectorAll('.mode-card').forEach(card => card.addEventListener('click', () => {
   document.querySelectorAll('.mode-card').forEach(item => item.classList.remove('active'));
@@ -163,6 +164,18 @@ document.getElementById('loadExample').addEventListener('click', () => {
   rawPrompt.value = '绘制科研论文图：研究者、研究工具和研究对象形成三角循环，中央突出共同科研目标，使用青绿色主色和橙色强调。';
   rawPrompt.dispatchEvent(new Event('input'));
   showToast('示例已载入', '可以继续修改你的科研术语');
+});
+document.getElementById('lockTermBtn').addEventListener('click',()=>{
+  const selected=rawPrompt.value.slice(rawPrompt.selectionStart,rawPrompt.selectionEnd).trim();
+  const dialog=document.createElement('dialog');dialog.className='pair-detail term-dialog';
+  const heading=document.createElement('h2');heading.textContent='锁定科研术语';
+  const description=document.createElement('p');description.textContent='优化时将要求模型原样保留这些词语。';
+  const label=document.createElement('label');label.htmlFor='lockedTermInput';label.textContent='术语';
+  const input=document.createElement('input');input.id='lockedTermInput';input.name='lockedTerm';input.value=selected;input.placeholder='例如：World Model、Knowledge Gap';
+  const actions=document.createElement('div');actions.className='detail-controls';
+  const cancel=document.createElement('button');cancel.type='button';cancel.className='secondary-btn';cancel.textContent='取消';cancel.onclick=()=>dialog.close();
+  const confirm=document.createElement('button');confirm.type='button';confirm.className='primary-btn';confirm.textContent='确认锁定';confirm.onclick=()=>{const term=input.value.trim();if(!term)return showToast('请输入术语');const rule=`必须保留术语：${term}`;if(!rawPrompt.value.includes(rule))rawPrompt.value=`${rawPrompt.value.trim()}\n${rule}`;rawPrompt.dispatchEvent(new Event('input'));dialog.close();showToast('术语已锁定',term);};
+  actions.append(cancel,confirm);dialog.append(heading,description,label,input,actions);dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();input.focus();
 });
 
 document.getElementById('optimizeBtn').addEventListener('click', async event => {
@@ -185,6 +198,23 @@ document.getElementById('optimizeBtn').addEventListener('click', async event => 
   finally {document.getElementById('optimizedPrompt').style.opacity = '1';button.textContent = original;button.disabled = false;}
 });
 
+function getOptimizationHistory(){try{return JSON.parse(localStorage.getItem('promptatlas-optimization-history')||'[]');}catch{return [];}}
+function saveOptimization(){
+  const output=document.getElementById('optimizedPrompt').innerText.trim();
+  if(!output)return showToast('没有可保存的结果','请先完成一次 Prompt 优化');
+  const item={id:crypto.randomUUID(),input:rawPrompt.value.trim(),output,mode:document.querySelector('.mode-card.active')?.dataset.mode||'未指定',createdAt:Date.now()};
+  localStorage.setItem('promptatlas-optimization-history',JSON.stringify([item,...getOptimizationHistory()].slice(0,20)));
+  showToast('优化版本已保存',item.mode);
+}
+document.getElementById('saveOptimization').addEventListener('click',saveOptimization);
+document.getElementById('historyBtn').addEventListener('click',()=>{
+  const items=getOptimizationHistory(),dialog=document.createElement('dialog');dialog.className='pair-detail history-dialog';
+  const heading=document.createElement('h2');heading.textContent='优化历史';dialog.append(heading);
+  if(!items.length){const empty=document.createElement('p');empty.textContent='还没有保存的优化版本。完成优化后点击“保存版本”即可保留。';dialog.append(empty);}
+  items.forEach(item=>{const button=document.createElement('button');button.type='button';button.className='history-item';const title=document.createElement('b'),meta=document.createElement('small');title.textContent=item.input.slice(0,52)||'未命名 Prompt';meta.textContent=`${item.mode} · ${new Date(item.createdAt).toLocaleString()}`;button.append(title,meta);button.onclick=()=>{rawPrompt.value=item.input;rawPrompt.dispatchEvent(new Event('input'));renderOptimizedPrompt(item.output);dialog.close();showToast('已载入历史版本');};dialog.append(button);});
+  const close=document.createElement('button');close.type='button';close.className='secondary-btn';close.textContent='关闭';close.onclick=()=>dialog.close();dialog.append(close);dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();
+});
+
 document.getElementById('copyPrompt').addEventListener('click', async () => {
   const value = document.getElementById('optimizedPrompt').innerText;
   try { await navigator.clipboard.writeText(value); showToast('已复制 Prompt', '可粘贴到任意生图模型'); }
@@ -195,6 +225,11 @@ document.querySelectorAll('.model-options button').forEach(btn => btn.addEventLi
   document.querySelectorAll('.model-options button').forEach(item => item.classList.remove('active'));
   btn.classList.add('active');
 }));
+document.getElementById('configuredImageModel').addEventListener('click',()=>modelDialog.showModal());
+document.getElementById('useOptimizedPrompt').addEventListener('click',()=>{
+  const output=document.getElementById('optimizedPrompt').innerText.trim();
+  if(output)document.getElementById('labPrompt').value=output;
+});
 
 document.getElementById('generateBtn').addEventListener('click', async event => {
   const button = event.currentTarget;
@@ -205,7 +240,8 @@ document.getElementById('generateBtn').addEventListener('click', async event => 
   try{
     const data=await modelRequest('/images/generations',{method:'POST',body:JSON.stringify({model:config.imageModel,prompt,n:2,response_format:'b64_json',size:document.getElementById('aspectRatio').value,quality:document.getElementById('imageQuality').value})});
     const outputs=data?.data||[];if(!outputs.length)throw new Error('模型没有返回图片');
-    cards.forEach((card,index)=>{const output=outputs[index]||outputs[0],art=card.querySelector('.generated-art'),img=document.createElement('img');img.className='generated-output';img.alt=`生成方案 ${index+1}`;img.src=output.b64_json?`data:image/png;base64,${output.b64_json}`:output.url;if(!img.src)throw new Error('图片响应格式无法识别');art.replaceChildren(img);});
+    cards.forEach((card,index)=>{const output=outputs[index]||outputs[0],art=card.querySelector('.generated-art'),img=document.createElement('img');img.className='generated-output';img.alt=`生成方案 ${index+1}`;img.src=output.b64_json?`data:image/png;base64,${output.b64_json}`:output.url;if(!img.src)throw new Error('图片响应格式无法识别');art.replaceChildren(img);card.querySelector('.generation-meta span').textContent=`${config.imageModel} · 刚刚`;});
+    document.getElementById('generationCount').textContent=`本次生成 ${outputs.length} 个方案`;
     showToast(`${outputs.length} 个方案生成完成`, config.imageModel);
   }catch(error){showToast('生成失败',error instanceof Error?error.message:'请检查生图模型配置');}
   finally{cards.forEach(card => card.classList.remove('generating'));button.disabled=false;}
@@ -215,6 +251,21 @@ document.getElementById('expandPrompt').addEventListener('click', () => {
   const area = document.getElementById('labPrompt');
   area.style.height = area.style.height === '210px' ? '105px' : '210px';
 });
+
+document.querySelectorAll('[data-canvas-view]').forEach(button=>button.addEventListener('click',()=>{
+  document.querySelectorAll('[data-canvas-view]').forEach(item=>item.classList.toggle('active',item===button));
+  document.querySelector('.generation-grid').classList.toggle('comparison-mode',button.dataset.canvasView==='compare');
+  showToast(button.dataset.canvasView==='compare'?'已切换为对比视图':'已切换为网格视图');
+}));
+document.querySelectorAll('[data-generation-action]').forEach(button=>button.addEventListener('click',()=>{
+  const card=button.closest('.generation-card');
+  if(button.dataset.generationAction==='like'){
+    const liked=button.classList.toggle('liked');button.textContent=liked?'♥':'♡';showToast(liked?'已收藏方案':'已取消收藏');return;
+  }
+  const image=card.querySelector('.generated-output');
+  if(!image)return showToast('还没有可下载的图片','请先生成新方案');
+  const link=document.createElement('a');link.href=image.src;link.download=`promptatlas-${Date.now()}.png`;link.target='_blank';link.rel='noopener';link.click();
+}));
 
 const modelDialog = document.getElementById('modelDialog');
 document.getElementById('modelSettings').addEventListener('click', () => modelDialog.showModal());

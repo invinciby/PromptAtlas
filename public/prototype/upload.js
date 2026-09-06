@@ -51,7 +51,7 @@
       tx.oncomplete = resolve;tx.onerror = () => reject(tx.error);
     });
   }
-  const choose = document.createElement('input'); choose.className='frame-select'; choose.setAttribute('aria-label','框架结构');choose.setAttribute('list','frameOptions');choose.placeholder='自动识别，或输入自定义框架';
+  const choose = document.createElement('input'); choose.id='frameStructure';choose.name='frameStructure';choose.className='frame-select'; choose.setAttribute('aria-label','框架结构');choose.setAttribute('list','frameOptions');choose.placeholder='自动识别，或输入自定义框架';
   const frameOptions=document.createElement('datalist');frameOptions.id='frameOptions';frames.forEach(name=>frameOptions.append(new Option(name,name)));
   $('changeFrame').replaceWith(choose);
   choose.after(frameOptions);
@@ -103,7 +103,7 @@
     $('extractedPalette').replaceChildren();
     colors.forEach((color,index)=>{
       const label=document.createElement('label'),input=document.createElement('input'),swatch=document.createElement('i'),hex=document.createElement('small');
-      label.style.setProperty('--c',color);input.type='color';input.value=color;input.setAttribute('aria-label',`配色 ${index+1}`);hex.textContent=color.toUpperCase();
+      label.style.setProperty('--c',color);input.type='color';input.name=`paletteColor${index+1}`;input.value=color;input.setAttribute('aria-label',`配色 ${index+1}`);hex.textContent=color.toUpperCase();
       input.addEventListener('input',()=>{colors[index]=input.value;label.style.setProperty('--c',input.value);hex.textContent=input.value.toUpperCase();saveDraftSoon();});
       label.append(input,swatch,hex);$('extractedPalette').append(label);
     });
