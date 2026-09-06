@@ -1,6 +1,47 @@
 const views = [...document.querySelectorAll('.view')];
 const navItems = [...document.querySelectorAll('.nav-item')];
 const toast = document.getElementById('toast');
+let apiCallCount = Number(sessionStorage.getItem('promptatlas-api-calls') || 0);
+
+function getConnection() {
+  try { return JSON.parse(localStorage.getItem('promptatlas-config') || 'null'); }
+  catch { return null; }
+}
+
+function endpoint(baseUrl, path) {
+  const url = new URL(baseUrl);
+  if (url.protocol !== 'https:' && url.hostname !== 'localhost' && url.hostname !== '127.0.0.1') throw new Error('Base URL 必须使用 HTTPS');
+  return `${url.href.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`;
+}
+
+async function modelRequest(path, options = {}) {
+  const config = getConnection();
+  if (!config?.apiKey || !config?.baseUrl) throw new Error('请先在“模型连接”中填写并保存配置');
+  const response = await proxyRequest(config,path,options);
+  apiCallCount += 1;sessionStorage.setItem('promptatlas-api-calls', String(apiCallCount));refreshConnectionUI();
+  return response;
+}
+
+async function proxyRequest(config,path,options={}) {
+  const response = await fetch('/api/model-proxy', { method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({baseUrl:config.baseUrl,apiKey:config.apiKey,path,method:options.method||'POST',body:options.body?JSON.parse(options.body):undefined}) });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data?.error?.message || data?.message || `模型服务返回 ${response.status}`);
+  return data;
+}
+
+function refreshConnectionUI() {
+  const config = getConnection(),status = document.getElementById('connectionStatus');
+  if(status)status.lastChild.textContent = config?.apiKey ? ` ${config.name || '模型服务'}已连接` : ' 尚未连接模型';
+  const modelCard=document.getElementById('configuredImageModel');if(modelCard){modelCard.querySelector('b').textContent=config?.imageModel||'尚未配置';modelCard.querySelector('small').textContent=config?.apiKey?(config.name||'OpenAI 兼容服务'):'请先连接模型服务';}
+  if(config?.textModel){const select=document.getElementById('optimizerModel');select.replaceChildren(new Option(config.textModel,config.textModel,true,true));}
+  if(config?.imageModel){const select=document.getElementById('targetImageModel');select.replaceChildren(new Option(config.imageModel,config.imageModel,true,true));}
+  const calls=document.getElementById('workspaceCalls');if(calls)calls.textContent=String(apiCallCount);
+}
+
+function renderOptimizedPrompt(content) {
+  const panel=document.getElementById('optimizedPrompt'),section=document.createElement('section'),label=document.createElement('label'),text=document.createElement('p');
+  label.textContent='优化后的完整 Prompt';text.textContent=content;section.append(label,text);panel.replaceChildren(section);
+}
 
 async function loadCurrentUser() {
   const name = document.getElementById('userName');
@@ -112,17 +153,19 @@ document.getElementById('optimizeBtn').addEventListener('click', async event => 
   const original = button.textContent;
   const mode = document.querySelector('.mode-card.active').dataset.mode;
   const model = document.getElementById('optimizerModel').value;
-  button.disabled = true;
-  button.textContent = '◌ 正在分析科学语义…';
-  await new Promise(resolve => setTimeout(resolve, 900));
-  document.getElementById('optimizedPrompt').style.opacity = '.3';
-  button.textContent = '◌ 正在重组视觉指令…';
-  await new Promise(resolve => setTimeout(resolve, 850));
-  document.getElementById('optimizedPrompt').style.opacity = '1';
-  document.getElementById('scoreValue').textContent = mode === '科研严谨' ? '94' : '91';
-  button.textContent = original;
-  button.disabled = false;
-  showToast('Prompt 优化完成', `${model} · ${mode}模式 · 生成 3 个候选版本`);
+  const config=getConnection();
+  if(!config?.apiKey){modelDialog.showModal();return showToast('请先连接模型','填写 Base URL、API Key 和优化模型名称');}
+  if(!rawPrompt.value.trim())return showToast('请先输入 Prompt','描述你希望生成的图片');
+  button.disabled = true;button.textContent = '◌ 正在调用优化模型…';document.getElementById('optimizedPrompt').style.opacity = '.35';
+  try {
+    const data=await modelRequest('/chat/completions',{method:'POST',body:JSON.stringify({model:config.textModel,messages:[{role:'system',content:`你是一名科研图像 Prompt 编辑器。以“${mode}”为目标，在不改变事实、术语和因果关系的前提下，补全主体、构图、视觉层级、配色、文字可读性与科学约束。只输出可直接用于生图的完整 Prompt，不要解释。`},{role:'user',content:rawPrompt.value.trim()}]})});
+    const content=data?.choices?.[0]?.message?.content;
+    if(!content)throw new Error('模型没有返回可用的 Prompt');
+    renderOptimizedPrompt(typeof content==='string'?content:JSON.stringify(content));
+    document.getElementById('scoreValue').textContent = mode === '科研严谨' ? '94' : '91';
+    showToast('Prompt 优化完成', `${config.textModel || model} · ${mode}`);
+  } catch(error) { showToast('优化失败',error instanceof Error?error.message:'请检查模型配置'); }
+  finally {document.getElementById('optimizedPrompt').style.opacity = '1';button.textContent = original;button.disabled = false;}
 });
 
 document.getElementById('copyPrompt').addEventListener('click', async () => {
@@ -139,12 +182,16 @@ document.querySelectorAll('.model-options button').forEach(btn => btn.addEventLi
 document.getElementById('generateBtn').addEventListener('click', async event => {
   const button = event.currentTarget;
   const cards = [...document.querySelectorAll('.generation-card')];
-  cards.forEach(card => card.classList.add('generating'));
-  button.disabled = true;
-  await new Promise(resolve => setTimeout(resolve, 1800));
-  cards.forEach(card => card.classList.remove('generating'));
-  button.disabled = false;
-  showToast('2 个方案生成完成', '本次为交互原型模拟结果');
+  const config=getConnection();if(!config?.apiKey||!config?.imageModel){modelDialog.showModal();return showToast('请先连接生图模型','填写 Base URL、API Key 和生图模型名称');}
+  const prompt=document.getElementById('labPrompt').value.trim();if(!prompt)return showToast('请先填写 Prompt');
+  cards.forEach(card => card.classList.add('generating'));button.disabled = true;
+  try{
+    const data=await modelRequest('/images/generations',{method:'POST',body:JSON.stringify({model:config.imageModel,prompt,n:2,response_format:'b64_json',size:document.getElementById('aspectRatio').value,quality:document.getElementById('imageQuality').value})});
+    const outputs=data?.data||[];if(!outputs.length)throw new Error('模型没有返回图片');
+    cards.forEach((card,index)=>{const output=outputs[index]||outputs[0],art=card.querySelector('.generated-art'),img=document.createElement('img');img.className='generated-output';img.alt=`生成方案 ${index+1}`;img.src=output.b64_json?`data:image/png;base64,${output.b64_json}`:output.url;if(!img.src)throw new Error('图片响应格式无法识别');art.replaceChildren(img);});
+    showToast(`${outputs.length} 个方案生成完成`, config.imageModel);
+  }catch(error){showToast('生成失败',error instanceof Error?error.message:'请检查生图模型配置');}
+  finally{cards.forEach(card => card.classList.remove('generating'));button.disabled=false;}
 });
 
 document.getElementById('expandPrompt').addEventListener('click', () => {
@@ -159,14 +206,15 @@ document.querySelectorAll('.provider-tabs button').forEach(btn => btn.addEventLi
   btn.classList.add('active');
   const provider = btn.dataset.provider;
   const presets = {
-    OpenAI: ['我的 OpenAI', 'https://api.openai.com/v1', 'gpt-image-1'],
-    Gemini: ['我的 Gemini', 'https://generativelanguage.googleapis.com', 'gemini-2.5-flash-image'],
-    Claude: ['我的 Claude', 'https://api.anthropic.com', 'claude-sonnet'],
-    Compatible: ['自定义中转', 'https://your-api.example.com/v1', 'custom-model']
+    OpenAI: ['我的 OpenAI', 'https://api.openai.com/v1', 'gpt-5', 'gpt-image-1'],
+    Gemini: ['我的 Gemini', 'https://generativelanguage.googleapis.com/v1beta/openai', 'gemini-3.8-flash', 'gemini-2.5-flash-image'],
+    Claude: ['我的 Claude', 'https://api.anthropic.com/v1', 'claude-opus-5', ''],
+    Compatible: ['自定义中转', 'https://your-api.example.com/v1', 'text-model', 'image-model']
   }[provider];
   document.getElementById('configName').value = presets[0];
   document.getElementById('baseUrl').value = presets[1];
-  document.getElementById('modelName').value = presets[2];
+  document.getElementById('textModelName').value = presets[2];
+  document.getElementById('imageModelName').value = presets[3];
 }));
 
 document.getElementById('toggleKey').addEventListener('click', event => {
@@ -176,13 +224,21 @@ document.getElementById('toggleKey').addEventListener('click', event => {
 });
 document.getElementById('testConnection').addEventListener('click', async event => {
   const btn = event.currentTarget;
-  btn.textContent = '测试中…';
-  await new Promise(resolve => setTimeout(resolve, 900));
-  btn.textContent = '✓ 格式有效';
-  showToast('配置格式有效', '原型不会发起真实 API 请求');
+  const draft={baseUrl:document.getElementById('baseUrl').value.trim(),apiKey:document.getElementById('apiKey').value.trim()};
+  if(!draft.baseUrl||!draft.apiKey)return showToast('配置不完整','请填写 Base URL 和 API Key');
+  btn.disabled=true;btn.textContent = '连接中…';
+  try{endpoint(draft.baseUrl,'/models');await proxyRequest(draft,'/models',{method:'GET'});btn.textContent='✓ 连接成功';showToast('模型服务连接成功','Base URL 与 API Key 可用');}
+  catch(error){btn.textContent='测试连接';showToast('连接失败',error instanceof Error?error.message:'请检查配置或中转站 CORS 设置');}
+  finally{btn.disabled=false;}
 });
-document.getElementById('saveConnection').addEventListener('click', () => {
-  const config = { name: document.getElementById('configName').value, baseUrl: document.getElementById('baseUrl').value, model: document.getElementById('modelName').value };
+document.getElementById('saveConnection').addEventListener('click', event => {
+  const config = { name: document.getElementById('configName').value.trim(),baseUrl:document.getElementById('baseUrl').value.trim(),apiKey:document.getElementById('apiKey').value.trim(),textModel:document.getElementById('textModelName').value.trim(),imageModel:document.getElementById('imageModelName').value.trim() };
+  if(!config.baseUrl||!config.apiKey||!config.textModel){event.preventDefault();return showToast('配置不完整','Base URL、API Key 和优化模型为必填项');}
+  try{endpoint(config.baseUrl,'/models');}catch(error){event.preventDefault();return showToast('Base URL 不可用',error instanceof Error?error.message:'请输入有效地址');}
   localStorage.setItem('promptatlas-config', JSON.stringify(config));
-  setTimeout(() => showToast('模型连接已保存', `${config.name} · 仅保存在当前浏览器`), 100);
+  refreshConnectionUI();setTimeout(() => showToast('模型连接已保存', `${config.name} · 仅保存在当前浏览器`), 100);
 });
+
+const savedConnection=getConnection();
+if(savedConnection){document.getElementById('configName').value=savedConnection.name||'';document.getElementById('baseUrl').value=savedConnection.baseUrl||'';document.getElementById('apiKey').value=savedConnection.apiKey||'';document.getElementById('textModelName').value=savedConnection.textModel||'';document.getElementById('imageModelName').value=savedConnection.imageModel||'';}
+refreshConnectionUI();

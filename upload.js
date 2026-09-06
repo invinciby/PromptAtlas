@@ -178,6 +178,16 @@
   $('analyzeBtn').addEventListener('click',analyze);$('reanalyze').addEventListener('click',analyze);
   const detail=document.createElement('dialog');detail.className='pair-detail';document.body.append(detail);
   function pairImageUrl(pair){ return pair.imageUrl || URL.createObjectURL(pair.image); }
+  function refreshWorkspace() {
+    const total=1+pairs.length;
+    $('workspaceTotal').textContent=String(total);$('workspacePrompts').textContent=String(total);$('workspaceImages').textContent=String(total);
+    const list=$('workspaceList');list.querySelectorAll('[data-pair-row]').forEach(row=>row.remove());
+    pairs.slice().reverse().slice(0,12).forEach(pair=>{
+      const row=document.createElement('div'),thumb=document.createElement('span'),copy=document.createElement('p'),title=document.createElement('b'),meta=document.createElement('small'),badge=document.createElement('em');
+      row.dataset.pairRow=pair.id;thumb.className='project-thumb teal';thumb.textContent='▧';title.textContent=pair.title;meta.textContent=`${pair.category} · ${pair.frame} · ${pair.model||'模型未填写'}`;badge.textContent='个人';
+      copy.append(title,meta);row.append(thumb,copy,badge);row.tabIndex=0;row.setAttribute('role','button');row.onclick=()=>showPair(pair);row.onkeydown=event=>{if(event.key==='Enter')showPair(pair);};list.prepend(row);
+    });
+  }
   async function deletePair(pair) {
     if(!window.confirm(`确定删除“${pair.title}”吗？\n\n图片、Prompt、配色和框架信息都会被删除，此操作无法撤销。`))return;
     const button=detail.querySelector('.danger-btn');if(button){button.disabled=true;button.textContent='正在删除…';}
@@ -185,6 +195,7 @@
       if(cloudAvailable)await deleteCloudPair(pair.id);else await deleteLocalPair(pair.id);
       pairs=pairs.filter(item=>item.id!==pair.id);
       document.querySelector(`[data-pair-id="${CSS.escape(pair.id)}"]`)?.remove();
+      refreshWorkspace();
       detail.close();
       showToast('内容已删除','图片和对应 Prompt 已从内容库移除');
     }catch(error){showToast('删除失败',error instanceof Error?error.message:'请稍后重试');if(button){button.disabled=false;button.textContent='删除内容';}}
@@ -201,6 +212,7 @@
     card.dataset.pairId=pair.id;const img=document.createElement('img');img.className='pair-cover';img.src=pairImageUrl(pair);img.alt=pair.title;
     const body=document.createElement('div');body.className='card-body';const tag=document.createElement('div');tag.className='tags';const t=document.createElement('span');t.textContent=pair.category;tag.append(t);
     const title=document.createElement('h3');title.textContent=pair.title;const desc=document.createElement('p');desc.textContent=pair.frame;const sw=document.createElement('div');sw.className='pair-swatches';pair.colors.forEach(c=>{const i=document.createElement('i');i.style.background=c;i.title=c;sw.append(i);});body.append(tag,title,desc,sw);card.append(img,body);card.onclick=()=>showPair(pair);card.onkeydown=e=>{if(e.key==='Enter')showPair(pair);};$('gallery').prepend(card);
+    refreshWorkspace();
   }
   $('savePair').addEventListener('click',async()=>{
     if(!picture||!$('pairTitle').value.trim()||!$('uploadPrompt').value.trim())return showToast('请补齐必填内容','图片、标题和 Prompt 均需要填写');
@@ -216,11 +228,11 @@
   dbReady.then(db=>new Promise((resolve,reject)=>{const r=db.transaction('assets').objectStore('assets').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);})).then(async records=>{
     const usingCloud=await loadCloudPairs();
     if(!usingCloud)records.filter(r=>r.id!=='draft').sort((a,b)=>a.createdAt-b.createdAt).forEach(r=>{pairs.push(r);renderPair(r);});
-    const draft=records.find(r=>r.id==='draft');if(!draft)return;
+    const draft=records.find(r=>r.id==='draft');if(!draft){refreshWorkspace();return;}
     $('pairTitle').value=draft.title||'';$('uploadPrompt').value=draft.prompt||'';$('pairModel').value=draft.model||'';count();
     document.querySelectorAll('[data-pair-category]').forEach(b=>b.classList.toggle('active',b.dataset.pairCategory===draft.category));
     if(draft.image)setPicture(draft.image);choose.value=draft.frame||'';colors=draft.colors||[];
-    if(colors.length){palette();$('analysisPlaceholder').hidden=true;$('analysisResult').hidden=false;$('frameName').textContent=choose.value;}
+    if(colors.length){palette();$('analysisPlaceholder').hidden=true;$('analysisResult').hidden=false;$('frameName').textContent=choose.value;}refreshWorkspace();
   }).catch(()=>showToast('本地存储不可用','可体验上传和配色分析，保存需要允许浏览器存储'));
   const modelContext=document.modelContext;
   if(modelContext?.registerTool){
