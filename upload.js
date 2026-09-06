@@ -209,24 +209,27 @@
       showToast('内容已删除','图片和对应 Prompt 已从内容库移除');
     }catch(error){showToast('删除失败',error instanceof Error?error.message:'请稍后重试');if(button){button.disabled=false;button.textContent='删除内容';}}
   }
-  async function togglePairVisibility(pair) {
+  async function setPairVisibility(pair,next) {
     if(pair.ownedByCurrentUser===false)return;
-    const next=pair.visibility==='public'?'private':'public';
-    const button=detail.querySelector('[data-visibility-action]');if(button)button.disabled=true;
+    const previous=pair.visibility==='public'?'public':'private',select=detail.querySelector('[data-visibility-select]');if(select)select.disabled=true;
     try{
       if(cloudAvailable)await updateCloudPairVisibility(pair.id,next);else{pair.visibility=next;await persist(pair);}
       pair.visibility=next;
       const badge=document.querySelector(`[data-pair-id="${CSS.escape(pair.id)}"] .visibility-badge`);
       if(badge){badge.className=`visibility-badge ${next}`;badge.textContent=next==='public'?'公开可见':'仅自己可见';}
-      refreshWorkspace();showPair(pair);showToast('可见范围已更新',next==='public'?'其他已登录用户现在可以查看和复用':'此内容现在仅你自己可见');
-    }catch(error){showToast('更新失败',error instanceof Error?error.message:'请稍后重试');if(button)button.disabled=false;}
+      const meta=detail.querySelector('[data-pair-meta]');if(meta)meta.textContent=`${pair.category} · ${pair.frame} · ${pair.model||'模型未填写'} · ${next==='public'?'公开可见':'仅自己可见'}`;
+      refreshWorkspace();showToast('可见范围已更新',next==='public'?'其他已登录用户现在可以查看和复用':'此内容现在仅你自己可见');
+    }catch(error){if(select)select.value=previous;showToast('更新失败',error instanceof Error?error.message:'请稍后重试');}
+    finally{if(select)select.disabled=false;}
   }
   function showPair(pair){
-    detail.replaceChildren();const heading=document.createElement('h2'),img=document.createElement('img'),prompt=document.createElement('pre'),meta=document.createElement('p'),swatches=document.createElement('div'),actions=document.createElement('div');
-    heading.textContent=pair.title;img.src=pairImageUrl(pair);img.alt=pair.title;prompt.textContent=pair.prompt;meta.textContent=`${pair.category} · ${pair.frame} · ${pair.model||'模型未填写'} · ${pair.visibility==='public'?'公开可见':'仅自己可见'}`;swatches.className='pair-swatches';pair.colors.forEach(c=>{const i=document.createElement('i');i.style.background=c;i.title=c;swatches.append(i);});actions.className='detail-controls';
-    const controls=[];if(pair.ownedByCurrentUser!==false)controls.push(['删除内容',()=>deletePair(pair),'delete'],[pair.visibility==='public'?'设为仅自己可见':'设为公开可见',()=>togglePairVisibility(pair),'visibility']);controls.push(['关闭',()=>detail.close()],['复制 Prompt',async()=>{try{await navigator.clipboard.writeText(pair.prompt);showToast('已复制 Prompt');}catch{showToast('请手动复制','选中上方文字进行复制');}}],['基于此案例尝试',()=>{$('labPrompt').value=pair.prompt+`\n配色：${pair.colors.join('、')}\n框架：${pair.frame}`;detail.close();openView('lab');}]);
-    for(const [label,handler,kind] of controls){const b=document.createElement('button');b.className=kind==='delete'?'secondary-btn danger-btn':'secondary-btn';if(kind==='visibility')b.dataset.visibilityAction='true';b.textContent=label;b.onclick=handler;actions.append(b);}
-    detail.append(heading,img,meta,swatches,prompt,actions);detail.onclose=()=>{if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);};detail.showModal();
+    detail.replaceChildren();const heading=document.createElement('h2'),img=document.createElement('img'),prompt=document.createElement('pre'),meta=document.createElement('p'),swatches=document.createElement('div'),visibilityEditor=document.createElement('div'),actions=document.createElement('div');
+    heading.textContent=pair.title;img.src=pairImageUrl(pair);img.alt=pair.title;prompt.textContent=pair.prompt;meta.dataset.pairMeta='true';meta.textContent=`${pair.category} · ${pair.frame} · ${pair.model||'模型未填写'} · ${pair.visibility==='public'?'公开可见':'仅自己可见'}`;swatches.className='pair-swatches';pair.colors.forEach(c=>{const i=document.createElement('i');i.style.background=c;i.title=c;swatches.append(i);});actions.className='detail-controls';
+    visibilityEditor.className='detail-visibility';const visibilityCopy=document.createElement('span'),visibilityTitle=document.createElement('b'),visibilityHelp=document.createElement('small');visibilityTitle.textContent='可见范围';visibilityHelp.textContent=pair.ownedByCurrentUser===false?'此内容由其他用户公开共享':'修改后立即生效';visibilityCopy.append(visibilityTitle,visibilityHelp);visibilityEditor.append(visibilityCopy);
+    if(pair.ownedByCurrentUser!==false){const select=document.createElement('select');select.dataset.visibilitySelect='true';select.setAttribute('aria-label','修改可见范围');select.append(new Option('仅自己可见','private'),new Option('公开可见','public'));select.value=pair.visibility==='public'?'public':'private';select.onchange=()=>setPairVisibility(pair,select.value);visibilityEditor.append(select);}else{const badge=document.createElement('em');badge.textContent='公开可见';visibilityEditor.append(badge);}
+    const controls=[];if(pair.ownedByCurrentUser!==false)controls.push(['删除内容',()=>deletePair(pair),'delete']);controls.push(['关闭',()=>detail.close()],['复制 Prompt',async()=>{try{await navigator.clipboard.writeText(pair.prompt);showToast('已复制 Prompt');}catch{showToast('请手动复制','选中上方文字进行复制');}}],['基于此案例尝试',()=>{$('labPrompt').value=pair.prompt+`\n配色：${pair.colors.join('、')}\n框架：${pair.frame}`;detail.close();openView('lab');}]);
+    for(const [label,handler,kind] of controls){const b=document.createElement('button');b.className=kind==='delete'?'secondary-btn danger-btn':'secondary-btn';b.textContent=label;b.onclick=handler;actions.append(b);}
+    detail.append(heading,img,meta,visibilityEditor,swatches,prompt,actions);detail.onclose=()=>{if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);};detail.showModal();
   }
   function renderPair(pair){
     if(document.querySelector(`[data-pair-id="${CSS.escape(pair.id)}"]`))return;
