@@ -2,3 +2,5 @@
 @media(max-width:1100px){.upload-layout{grid-template-columns:1fr}.analysis-card{max-width:none}.compact-create{display:none}.upload-title p{font-size:12px}}@media(max-width:600px){.upload-form{padding:16px}.upload-steps{gap:8px}.upload-steps small{display:none}.upload-steps b{font-size:10px}.upload-steps>div{gap:6px}.upload-steps>div>span{width:24px;height:24px}.form-row{grid-template-columns:1fr}.upload-section-head{flex-wrap:wrap;gap:8px}.category-choice{grid-template-columns:1fr}.upload-actions{flex-wrap:wrap}}
 
 .frame-select{padding:11px 12px;outline-color:#0d8b76}.frame-select::placeholder{color:#91a099}
+
+.detail-controls .danger-btn{margin-right:auto;border-color:#ecc9c5;color:#b94035;background:#fff8f7}.detail-controls .danger-btn:hover{background:#fbe7e4;border-color:#d98f87}.detail-controls .danger-btn:disabled{opacity:.55;cursor:wait}

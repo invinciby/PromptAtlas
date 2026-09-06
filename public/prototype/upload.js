@@ -38,6 +38,19 @@
     if (!response.ok) throw new Error(data.error || '云端上传失败');
     return data.item;
   }
+  async function deleteCloudPair(id) {
+    const response = await fetch(`/api/pairs/${encodeURIComponent(id)}`, { method: 'DELETE', headers: { Accept: 'application/json' } });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || '云端删除失败');
+  }
+  async function deleteLocalPair(id) {
+    const db = await dbReady;
+    return new Promise((resolve,reject) => {
+      const tx = db.transaction('assets','readwrite');
+      tx.objectStore('assets').delete(id);
+      tx.oncomplete = resolve;tx.onerror = () => reject(tx.error);
+    });
+  }
   const choose = document.createElement('input'); choose.className='frame-select'; choose.setAttribute('aria-label','框架结构');choose.setAttribute('list','frameOptions');choose.placeholder='自动识别，或输入自定义框架';
   const frameOptions=document.createElement('datalist');frameOptions.id='frameOptions';frames.forEach(name=>frameOptions.append(new Option(name,name)));
   $('changeFrame').replaceWith(choose);
@@ -165,10 +178,21 @@
   $('analyzeBtn').addEventListener('click',analyze);$('reanalyze').addEventListener('click',analyze);
   const detail=document.createElement('dialog');detail.className='pair-detail';document.body.append(detail);
   function pairImageUrl(pair){ return pair.imageUrl || URL.createObjectURL(pair.image); }
+  async function deletePair(pair) {
+    if(!window.confirm(`确定删除“${pair.title}”吗？\n\n图片、Prompt、配色和框架信息都会被删除，此操作无法撤销。`))return;
+    const button=detail.querySelector('.danger-btn');if(button){button.disabled=true;button.textContent='正在删除…';}
+    try{
+      if(cloudAvailable)await deleteCloudPair(pair.id);else await deleteLocalPair(pair.id);
+      pairs=pairs.filter(item=>item.id!==pair.id);
+      document.querySelector(`[data-pair-id="${CSS.escape(pair.id)}"]`)?.remove();
+      detail.close();
+      showToast('内容已删除','图片和对应 Prompt 已从内容库移除');
+    }catch(error){showToast('删除失败',error instanceof Error?error.message:'请稍后重试');if(button){button.disabled=false;button.textContent='删除内容';}}
+  }
   function showPair(pair){
     detail.replaceChildren();const heading=document.createElement('h2'),img=document.createElement('img'),prompt=document.createElement('pre'),meta=document.createElement('p'),swatches=document.createElement('div'),actions=document.createElement('div');
     heading.textContent=pair.title;img.src=pairImageUrl(pair);img.alt=pair.title;prompt.textContent=pair.prompt;meta.textContent=`${pair.category} · ${pair.frame} · ${pair.model||'模型未填写'}`;swatches.className='pair-swatches';pair.colors.forEach(c=>{const i=document.createElement('i');i.style.background=c;i.title=c;swatches.append(i);});actions.className='detail-controls';
-    for(const [label,handler] of [['关闭',()=>detail.close()],['复制 Prompt',async()=>{try{await navigator.clipboard.writeText(pair.prompt);showToast('已复制 Prompt');}catch{showToast('请手动复制','选中上方文字进行复制');}}],['基于此案例尝试',()=>{$('labPrompt').value=pair.prompt+`\n配色：${pair.colors.join('、')}\n框架：${pair.frame}`;detail.close();openView('lab');}]]){const b=document.createElement('button');b.className='secondary-btn';b.textContent=label;b.onclick=handler;actions.append(b);}
+    for(const [label,handler] of [['删除内容',()=>deletePair(pair)],['关闭',()=>detail.close()],['复制 Prompt',async()=>{try{await navigator.clipboard.writeText(pair.prompt);showToast('已复制 Prompt');}catch{showToast('请手动复制','选中上方文字进行复制');}}],['基于此案例尝试',()=>{$('labPrompt').value=pair.prompt+`\n配色：${pair.colors.join('、')}\n框架：${pair.frame}`;detail.close();openView('lab');}]]){const b=document.createElement('button');b.className=label==='删除内容'?'secondary-btn danger-btn':'secondary-btn';b.textContent=label;b.onclick=handler;actions.append(b);}
     detail.append(heading,img,meta,swatches,prompt,actions);detail.onclose=()=>{if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);};detail.showModal();
   }
   function renderPair(pair){
