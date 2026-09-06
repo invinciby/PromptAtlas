@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="PromptAtlas — 面向科研与知识表达的图片 Prompt 灵感库与多模型实验室" />
+  <title>PromptAtlas · 提示词图谱</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="upload.css" />
+</head>
+<body>
+  <div class="noise"></div>
+  <aside class="sidebar">
+    <a class="brand" href="#discover" aria-label="PromptAtlas 首页">
+      <span class="brand-mark"><i></i><i></i><i></i></span>
+      <span><b>PromptAtlas</b><small>提示词图谱</small></span>
+    </a>
+
+    <nav class="main-nav" aria-label="主导航">
+      <button class="nav-item active" data-view="discover"><span>◫</span> 灵感探索</button>
+      <button class="nav-item" data-view="upload"><span>⇧</span> 上传内容 <em>NEW</em></button>
+      <button class="nav-item" data-view="optimizer"><span>✦</span> Prompt 优化器 <em>AI</em></button>
+      <button class="nav-item" data-view="lab"><span>⌁</span> 生图实验室</button>
+      <button class="nav-item" data-view="workspace"><span>⌂</span> 我的工作台</button>
+    </nav>
+
+    <div class="nav-label">内容分类</div>
+    <nav class="category-nav">
+      <button data-filter="论文绘图"><span class="dot cyan"></span>科研论文绘图 <small>1</small></button>
+      <button data-filter="实验结果"><span class="dot violet"></span>实验结果绘图 <small>0</small></button>
+      <button data-filter="项目答辩"><span class="dot orange"></span>项目答辩 / 基金 <small>0</small></button>
+      <button data-filter="知识故事"><span class="dot lime"></span>知识学习故事图 <small>0</small></button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="usage-card">
+        <div><span>本月生成</span><b>0 / 50</b></div>
+        <div class="usage-bar"><i style="width:0"></i></div>
+        <small>连接自己的模型，不限次数</small>
+      </div>
+      <button class="profile">
+        <span class="avatar">林</span>
+        <span><b>林研究员</b><small>个人工作区</small></span>
+        <span>•••</span>
+      </button>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <button class="mobile-menu" aria-label="打开菜单">☰</button>
+      <div class="search-wrap">
+        <span>⌕</span>
+        <input id="globalSearch" type="search" placeholder="搜索场景、风格或描述你想制作的图片…" />
+        <kbd>⌘ K</kbd>
+      </div>
+      <button class="icon-btn" title="通知">♢<i></i></button>
+      <button class="secondary-btn" id="modelSettings">⚙ 模型连接</button>
+      <button class="secondary-btn compact-create" data-open-view="lab">＋ 新建创作</button>
+      <button class="primary-btn" data-open-view="upload">⇧ 上传内容</button>
+    </header>
+
+    <section class="view active" id="discover">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span></span> VISUAL KNOWLEDGE LAB</div>
+          <h1>把一个想法，变成<br><mark>准确又好看的科研图</mark></h1>
+          <p>从 Prompt—图片对中寻找灵感，用 GPT、Gemini 或 Claude 优化 Prompt，再选择你熟悉的模型完成创作。</p>
+          <div class="hero-actions">
+            <button class="primary-btn large" data-open-view="optimizer">✦ 开始优化 Prompt</button>
+            <button class="ghost-btn" id="randomExplore">⤨ 随机漫游</button>
+          </div>
+          <div class="trust-row"><span>已支持</span><b>OpenAI</b><b>Gemini</b><b>Claude</b><b>自定义中转</b></div>
+        </div>
+        <div class="hero-visual" aria-label="科研绘图示例">
+          <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+          <div class="molecule m1"></div><div class="molecule m2"></div><div class="molecule m3"></div>
+          <svg viewBox="0 0 520 350" role="img" aria-label="细胞机制示意图">
+            <defs>
+              <radialGradient id="cell" cx="40%" cy="35%"><stop offset="0" stop-color="#b5fff0"/><stop offset="1" stop-color="#42b9a5"/></radialGradient>
+              <filter id="glow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <path class="flow-line" d="M70 170 C150 60 210 270 290 150 S430 100 470 180" fill="none" stroke="#68d6c0" stroke-width="2" stroke-dasharray="7 7"/>
+            <g filter="url(#glow)"><circle cx="260" cy="175" r="77" fill="url(#cell)" opacity=".86"/><circle cx="260" cy="175" r="38" fill="#172b39" opacity=".8"/><circle cx="247" cy="163" r="12" fill="#f4cf83"/></g>
+            <g fill="#d8fff8" stroke="#64d7c2"><circle cx="93" cy="157" r="23"/><circle cx="416" cy="120" r="19"/><circle cx="431" cy="237" r="28"/></g>
+            <g fill="#f4cf83"><circle cx="149" cy="83" r="6"/><circle cx="359" cy="257" r="8"/><circle cx="392" cy="75" r="5"/></g>
+          </svg>
+          <div class="visual-label label-a"><i></i><span>免疫细胞激活<small>Immune activation</small></span></div>
+          <div class="visual-label label-b"><i></i><span>信号通路<small>Signal pathway</small></span></div>
+          <div class="prompt-chip">PROMPT <b>92%</b> 科研一致性</div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <div><span class="eyebrow">CURATED GALLERY</span><h2>本周精选灵感</h2></div>
+        <div class="filter-pills" role="group" aria-label="作品筛选">
+          <button class="active" data-filter="全部">全部</button>
+          <button data-filter="论文绘图">论文绘图</button>
+          <button data-filter="实验结果">实验结果</button>
+          <button data-filter="项目答辩">项目答辩</button>
+          <button data-filter="知识故事">知识故事</button>
+        </div>
+      </div>
+
+      <div class="gallery" id="gallery">
+        <article class="gallery-card tall" data-category="论文绘图" data-title="三角循环科研框架">
+          <div class="art art-route">
+            <div class="route-node n1">工具</div><div class="route-node n2">研究者</div><div class="route-node n3">对象</div><div class="route-node n4">目标</div>
+            <svg viewBox="0 0 400 260"><path d="M74 130 C90 30 315 30 328 130 C315 232 90 230 74 130" fill="none" stroke="#2d8a87" stroke-width="3" stroke-dasharray="8 8"/></svg>
+            <span class="art-badge">Triangle Cycle</span>
+          </div>
+          <div class="card-body"><div class="tags"><span>科研论文绘图</span><span>三角循环 + 中心目标</span></div><h3>三角循环科研框架</h3><p>研究者、研究工具与研究对象围绕科研目标形成闭环</p><div class="meta"><span class="mini-avatar">PA</span><span>GPT</span><button class="like">♡ 1</button></div></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="view" id="upload">
+      <div class="page-title upload-title">
+        <div><span class="eyebrow">ADD TO LIBRARY</span><h1>上传 Prompt—图片对</h1><p>保存一张好图和生成它的 Prompt，系统只提取配色与框架，其他分析以后再说。</p></div>
+        <div class="draft-state"><i></i> 草稿自动保存</div>
+      </div>
+
+      <div class="upload-steps" aria-label="上传步骤">
+        <div class="active" data-upload-step="1"><span>1</span><p><b>上传内容</b><small>图片与 Prompt</small></p></div>
+        <i></i>
+        <div data-upload-step="2"><span>2</span><p><b>简单分析</b><small>配色与框架</small></p></div>
+        <i></i>
+        <div data-upload-step="3"><span>3</span><p><b>确认保存</b><small>加入内容库</small></p></div>
+      </div>
+
+      <div class="upload-layout">
+        <div class="upload-form panel">
+          <div class="panel-head upload-section-head"><div><span class="step">01</span><b>图片</b><em>必填</em></div><small>PNG、JPG、WEBP · 最大 20MB</small></div>
+          <label class="drop-zone" id="dropZone">
+            <input type="file" id="imageUpload" accept="image/png,image/jpeg,image/webp" hidden />
+            <div class="drop-empty" id="dropEmpty">
+              <span class="upload-icon">⇧</span>
+              <b>拖入图片，或点击选择</b>
+              <small>建议上传原图；如果是截图，分析前可以裁切</small>
+              <button type="button" class="secondary-btn">选择图片</button>
+            </div>
+            <div class="image-preview-wrap" id="imagePreviewWrap" hidden>
+              <img id="imagePreview" alt="待上传图片预览" />
+              <div class="preview-tools"><button type="button" id="replaceImage">更换图片</button><button type="button">裁切</button></div>
+            </div>
+          </label>
+
+          <div class="panel-head upload-section-head second"><div><span class="step">02</span><b>Prompt</b><em>必填</em></div><button class="text-btn" id="pastePrompt" type="button">从剪贴板粘贴</button></div>
+          <textarea class="upload-prompt" id="uploadPrompt" placeholder="粘贴生成这张图片时使用的 Prompt。可以是中文或英文，无需重新整理。"></textarea>
+          <div class="prompt-foot"><span>原始 Prompt 将完整保存</span><span id="uploadCharCount">0 / 5000</span></div>
+
+          <div class="form-row">
+            <label><span>标题 <em>必填</em></span><input id="pairTitle" placeholder="给这组内容起一个容易找到的名字" /></label>
+            <label><span>生成模型 <small>可选</small></span><input id="pairModel" placeholder="例如 GPT Image、Gemini Image" /></label>
+          </div>
+          <div class="field category-field"><label>所属分类 <em>必填</em></label>
+            <div class="category-choice">
+              <button type="button" class="active" data-pair-category="科研论文绘图"><i class="dot cyan"></i>科研论文绘图</button>
+              <button type="button" data-pair-category="实验结果绘图"><i class="dot violet"></i>实验结果绘图</button>
+              <button type="button" data-pair-category="项目答辩 / 基金"><i class="dot orange"></i>项目答辩 / 基金</button>
+              <button type="button" data-pair-category="知识学习故事图"><i class="dot lime"></i>知识学习故事图</button>
+            </div>
+          </div>
+          <label class="visibility-row"><span><b>发布到公共内容库</b><small>关闭后只有你自己可以看到</small></span><input type="checkbox" id="publicToggle" /><i></i></label>
+          <div class="upload-actions"><button class="secondary-btn" id="saveDraft" type="button">保存草稿</button><button class="primary-btn large" id="analyzeBtn" type="button">分析配色与框架 →</button></div>
+        </div>
+
+        <aside class="analysis-card panel" id="analysisCard">
+          <div class="analysis-placeholder" id="analysisPlaceholder">
+            <div class="scan-illustration"><span></span><i></i><i></i><i></i><b></b></div>
+            <h3>等待分析</h3>
+            <p>上传图片后，我们会提取主要颜色并判断整体框架。结果可以手动修改。</p>
+            <div class="scope-note"><span>本阶段仅分析</span><b>配色</b><b>框架结构</b></div>
+          </div>
+          <div class="analysis-loading" id="analysisLoading" hidden>
+            <div class="scanner"><i></i></div><h3>正在观察图片…</h3><p id="analysisStatus">检测图片主体区域</p>
+          </div>
+          <div class="analysis-result" id="analysisResult" hidden>
+            <div class="result-head simple"><div><span class="live-dot"></span><b>分析结果</b></div><button type="button" id="reanalyze">重新分析</button></div>
+            <div class="mini-preview"><img id="analysisImage" alt="分析图片"/><span>已识别主体区域</span></div>
+            <section class="analysis-section">
+              <div class="analysis-label"><span><b>配图颜色</b><small>点击色块可修改</small></span><em>6 色</em></div>
+              <div class="extracted-palette" id="extractedPalette">
+                <label style="--c:#f8faf8"><input type="color" value="#f8faf8"><i></i><small>#F8FAF8</small></label>
+                <label style="--c:#b7cdd0"><input type="color" value="#b7cdd0"><i></i><small>#B7CDD0</small></label>
+                <label style="--c:#d4e8e7"><input type="color" value="#d4e8e7"><i></i><small>#D4E8E7</small></label>
+                <label style="--c:#25777b"><input type="color" value="#25777b"><i></i><small>#25777B</small></label>
+                <label style="--c:#efb89d"><input type="color" value="#efb89d"><i></i><small>#EFB89D</small></label>
+                <label style="--c:#ef721d"><input type="color" value="#ef721d"><i></i><small>#EF721D</small></label>
+              </div>
+            </section>
+            <section class="analysis-section frame-section">
+              <div class="analysis-label"><span><b>框架结构</b><small>选择最接近的一项</small></span><em>推荐</em></div>
+              <div class="frame-recommendation">
+                <div class="frame-thumb triangle-frame"><i></i><i></i><i></i><b></b><span></span></div>
+                <div><span class="confidence">86% 匹配</span><h3 id="frameName">三角循环 + 中心目标</h3><p id="frameDesc">三个主体构成三角关系，中央突出共同目标，底部设置总结区域。</p></div>
+              </div>
+              <button type="button" class="change-frame" id="changeFrame">⌘ 选择其他框架</button>
+            </section>
+            <div class="analysis-tip">这些结果将与 Prompt—图片对一起保存，之后可以用于筛选和参考。</div>
+            <button type="button" class="primary-btn save-pair" id="savePair">确认并保存内容</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="optimizer">
+      <div class="page-title"><div><span class="eyebrow">PROMPT INTELLIGENCE</span><h1>Prompt 智能优化器</h1><p>选择擅长推理的模型，把模糊想法变成结构完整、科学严谨的生图指令。</p></div><button class="history-btn">↺ 优化历史</button></div>
+      <div class="optimizer-layout">
+        <div class="optimizer-main panel">
+          <div class="panel-head"><div><span class="step">01</span><b>描述你的想法</b></div><button class="text-btn" id="loadExample">载入示例</button></div>
+          <textarea id="rawPrompt" placeholder="描述需要呈现的科研关系、结构和视觉重点…">绘制科研论文图：研究者、研究工具和研究对象形成三角循环，中央突出共同科研目标，使用青绿色主色和橙色强调。</textarea>
+          <div class="input-tools"><button>▧ 添加参考图</button><button>＋ 锁定术语</button><span id="charCount">72 / 2000</span></div>
+
+          <div class="panel-head gap-top"><div><span class="step">02</span><b>选择优化方式</b></div></div>
+          <div class="mode-grid">
+            <button class="mode-card active" data-mode="科研严谨"><span>⌬</span><b>科研严谨</b><small>保护事实与术语</small><i>✓</i></button>
+            <button class="mode-card" data-mode="期刊美学"><span>◈</span><b>期刊美学</b><small>优化构图与配色</small><i>✓</i></button>
+            <button class="mode-card" data-mode="答辩展示"><span>▣</span><b>答辩展示</b><small>增强信息层级</small><i>✓</i></button>
+            <button class="mode-card" data-mode="创意扩展"><span>✣</span><b>创意扩展</b><small>探索视觉隐喻</small><i>✓</i></button>
+          </div>
+
+          <div class="optimize-bar">
+            <div class="model-select"><span class="model-logo">G</span><div><small>优化模型</small><select id="optimizerModel"><option>GPT-5</option><option>Gemini 2.5 Pro</option><option>Claude Sonnet</option></select></div></div>
+            <div class="arrow">→</div>
+            <div class="model-select"><span class="model-logo image">I</span><div><small>目标生图模型</small><select><option>GPT Image</option><option>Gemini Image</option><option>OpenAI Compatible</option></select></div></div>
+            <button class="primary-btn large" id="optimizeBtn">✦ 开始优化</button>
+          </div>
+        </div>
+
+        <aside class="result-panel panel">
+          <div class="result-head"><div><span class="live-dot"></span><b>优化结果</b></div><div class="result-actions"><button id="copyPrompt">复制</button><button>•••</button></div></div>
+          <div class="quality-score"><div><strong id="scoreValue">92</strong><span>/100<small>Prompt 完整度</small></span></div><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18"/><circle class="progress" cx="22" cy="22" r="18"/></svg></div>
+          <div class="result-tabs"><button class="active">优化结果</button><button>修改对比 <span>12</span></button></div>
+          <div class="optimized-prompt" id="optimizedPrompt">
+            <section><label>主体与科学内容</label><p>Create a publication-quality research framework with three subjects: researcher, research tools, and research objects, all contributing to one central research goal.</p></section>
+            <section><label>构图与信息层级</label><p>Use a triangular cycle composition. Place the three subjects at the triangle vertices, the shared goal in the center, and a concise summary bar at the bottom.</p></section>
+            <section><label>视觉风格</label><p>Clean scientific infographic, white background, teal primary color, pale blue supporting elements, and orange used only for the central emphasis.</p></section>
+            <section class="constraint"><label>科学约束</label><p>Keep all labels readable and preserve the directional relationships between the three subjects and the central goal.</p></section>
+          </div>
+          <div class="result-footer"><button class="secondary-btn">保存版本</button><button class="primary-btn" data-open-view="lab">去生成图片 →</button></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="lab">
+      <div class="page-title"><div><span class="eyebrow">IMAGE PLAYGROUND</span><h1>生图实验室</h1><p>同一个 Prompt，多模型并排比较，保留每次实验的完整上下文。</p></div><div class="status-pill"><i></i> 2 个模型已连接</div></div>
+      <div class="lab-layout">
+        <div class="lab-controls panel">
+          <div class="field"><label>生成 Prompt <button id="expandPrompt">展开</button></label><textarea id="labPrompt">Publication-quality scientific illustration using a triangular cycle: researcher, research tools, and research objects around one central goal; teal palette with orange emphasis.</textarea></div>
+          <div class="field"><label>生图模型</label><div class="model-options"><button class="active"><span class="model-logo image">I</span><b>GPT Image</b><small>高质量</small></button><button><span class="model-logo gemini">✦</span><b>Gemini Image</b><small>快速</small></button></div></div>
+          <div class="two-fields"><div class="field"><label>画面比例</label><select><option>16:9 横版</option><option>1:1 方形</option><option>4:3 标准</option><option>3:4 竖版</option></select></div><div class="field"><label>质量</label><select><option>High</option><option>Medium</option><option>Draft</option></select></div></div>
+          <div class="field"><label>参考图片</label><button class="upload-zone">＋<span>添加参考图片<small>PNG / JPG，最多 5 张</small></span></button></div>
+          <button class="primary-btn generate-btn" id="generateBtn"><span>✦</span> 生成 2 个方案 <small>预计 20–40 秒</small></button>
+        </div>
+        <div class="lab-canvas panel" id="labCanvas">
+          <div class="canvas-toolbar"><div><button class="active">网格</button><button>对比</button><button>版本树</button></div><span>今天 · 3 次实验</span></div>
+          <div class="generation-grid">
+            <div class="generation-card featured"><div class="generated-art variant-a"><div class="gen-cell gc1"></div><div class="gen-cell gc2"></div><div class="gen-cell gc3"></div><div class="center-signal">T</div><svg viewBox="0 0 500 330"><path d="M55 230 C130 70 200 280 268 145 S410 82 460 165" fill="none" stroke="#d8fff5" stroke-width="3" stroke-dasharray="7 8"/><path d="M255 155 l70 -55" stroke="#ffcb78" stroke-width="3"/><circle cx="328" cy="98" r="12" fill="#ffcb78"/></svg><span class="corner-label">方案 A</span></div><div class="generation-meta"><div><b>科研严谨 · 横向机制图</b><span>GPT Image · 刚刚</span></div><button>♡</button><button>↓</button><button>•••</button></div></div>
+            <div class="generation-card"><div class="generated-art variant-b"><div class="split-label">IMMUNOSUPPRESSION <i></i> ACTIVATION</div><div class="orb left"></div><div class="orb right"></div><div class="arrow-flow">→</div><span class="corner-label">方案 B</span></div><div class="generation-meta"><div><b>期刊美学 · 对照构图</b><span>GPT Image · 刚刚</span></div><button>♡</button><button>↓</button><button>•••</button></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="workspace">
+      <div class="page-title"><div><span class="eyebrow">YOUR LIBRARY</span><h1>我的工作台</h1><p>保存作品、Prompt 版本和每一次生成实验。</p></div><button class="primary-btn">＋ 新建文件夹</button></div>
+      <div class="stats-grid"><div><span>全部内容</span><b>1</b><small>科研论文绘图</small></div><div><span>Prompt</span><b>1</b><small>1 个图片配对</small></div><div><span>图片</span><b>1</b><small>三角循环框架</small></div><div><span>API 调用</span><b>0</b><small>本月</small></div></div>
+      <div class="workspace-panel panel"><div class="section-head"><div><h2>最近内容</h2></div><div class="filter-pills"><button class="active">全部</button><button>私有</button><button>已发布</button></div></div><div class="project-list"><div><span class="project-thumb teal">⌬</span><p><b>三角循环科研框架</b><small>科研论文绘图 · 三角循环 + 中心目标 · GPT</small></p><em>示例</em><button>•••</button></div></div></div>
+    </section>
+  </main>
+
+  <dialog id="modelDialog">
+    <form method="dialog" class="dialog-card">
+      <div class="dialog-head"><div><span class="eyebrow">BYOK · BRING YOUR OWN KEY</span><h2>连接模型服务</h2><p>密钥仅保存在当前浏览器中，本原型不会上传到服务器。</p></div><button class="close-btn" value="cancel">×</button></div>
+      <div class="provider-tabs"><button type="button" class="active" data-provider="OpenAI">OpenAI</button><button type="button" data-provider="Gemini">Gemini</button><button type="button" data-provider="Claude">Claude</button><button type="button" data-provider="Compatible">自定义中转</button></div>
+      <div class="dialog-fields"><label>配置名称<input id="configName" value="我的 OpenAI" /></label><label>Base URL<input id="baseUrl" value="https://api.openai.com/v1" /></label><label>API Key<div class="password-wrap"><input id="apiKey" type="password" placeholder="sk-••••••••••••••••" /><button type="button" id="toggleKey">显示</button></div></label><label>模型名称<input id="modelName" value="gpt-image-1" /></label></div>
+      <div class="security-note"><span>⌾</span><p><b>安全提示</b><small>正式版将支持本地直连或服务端加密托管，并拦截内网地址以避免 SSRF 风险。</small></p></div>
+      <div class="dialog-actions"><button class="secondary-btn" value="cancel">取消</button><button type="button" class="secondary-btn" id="testConnection">测试连接</button><button class="primary-btn" id="saveConnection" value="default">保存连接</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast"><span>✓</span><p><b>已完成</b><small>操作成功</small></p></div>
+  <script src="app.js"></script>
+  <script src="upload.js"></script>
+</body>
+</html>

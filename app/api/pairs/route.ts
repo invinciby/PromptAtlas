@@ -1,0 +1,80 @@
+import { getDatabase, getFiles } from '@/db';
+
+export const runtime = 'edge';
+
+const allowedCategories = new Set(['科研论文绘图', '实验结果绘图', '项目答辩 / 基金', '知识学习故事图']);
+const allowedTypes = new Set(['image/png', 'image/jpeg', 'image/webp']);
+
+function json(data: unknown, status = 200) {
+  return Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
+}
+
+export async function GET() {
+  try {
+    const result = await getDatabase().prepare(`
+      SELECT id, title, prompt, category, model, frame, colors, image_name, image_type, image_size, created_at
+      FROM prompt_pairs ORDER BY created_at DESC LIMIT 200
+    `).all();
+    return json({ items: result.results.map((row: Record<string, unknown>) => ({
+      id: row.id,
+      title: row.title,
+      prompt: row.prompt,
+      category: row.category,
+      model: row.model,
+      frame: row.frame,
+      colors: JSON.parse(String(row.colors || '[]')),
+      imageName: row.image_name,
+      imageType: row.image_type,
+      imageSize: row.image_size,
+      createdAt: row.created_at,
+      imageUrl: `/api/images/${row.id}`
+    })) });
+  } catch (error) {
+    console.error('list pairs failed', error);
+    return json({ error: '暂时无法读取内容库' }, 500);
+  }
+}
+
+export async function POST(request: Request) {
+  let uploadedKey = '';
+  try {
+    const form = await request.formData();
+    const image = form.get('image');
+    const title = String(form.get('title') || '').trim();
+    const prompt = String(form.get('prompt') || '').trim();
+    const category = String(form.get('category') || '').trim();
+    const model = String(form.get('model') || '').trim().slice(0, 120);
+    const frame = String(form.get('frame') || '').trim();
+    let colors: unknown;
+    try { colors = JSON.parse(String(form.get('colors') || '[]')); } catch { colors = null; }
+
+    if (!(image instanceof File) || !title || !prompt || !frame || !allowedCategories.has(category)) {
+      return json({ error: '图片、标题、Prompt、分类和框架均为必填项' }, 400);
+    }
+    if (!allowedTypes.has(image.type) || image.size > 20 * 1024 * 1024) {
+      return json({ error: '图片必须为不超过 20MB 的 PNG、JPG 或 WEBP' }, 400);
+    }
+    if (title.length > 160 || prompt.length > 5000 || !Array.isArray(colors) || colors.length > 12 || !colors.every(c => /^#[0-9a-f]{6}$/i.test(String(c)))) {
+      return json({ error: '内容格式不正确' }, 400);
+    }
+
+    const id = crypto.randomUUID();
+    const extension = image.type === 'image/png' ? 'png' : image.type === 'image/webp' ? 'webp' : 'jpg';
+    uploadedKey = `prompt-pairs/${id}.${extension}`;
+    await getFiles().put(uploadedKey, image.stream(), {
+      httpMetadata: { contentType: image.type, cacheControl: 'private, max-age=3600' },
+      customMetadata: { originalName: image.name.slice(0, 200) }
+    });
+    const createdAt = Date.now();
+    await getDatabase().prepare(`
+      INSERT INTO prompt_pairs
+      (id, title, prompt, category, model, frame, colors, image_key, image_name, image_type, image_size, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).bind(id, title, prompt, category, model || null, frame.slice(0, 120), JSON.stringify(colors), uploadedKey, image.name.slice(0, 200), image.type, image.size, createdAt).run();
+    return json({ item: { id, title, prompt, category, model, frame, colors, createdAt, imageUrl: `/api/images/${id}` } }, 201);
+  } catch (error) {
+    if (uploadedKey) await getFiles().delete(uploadedKey).catch(() => undefined);
+    console.error('create pair failed', error);
+    return json({ error: '上传失败，请稍后重试' }, 500);
+  }
+}
