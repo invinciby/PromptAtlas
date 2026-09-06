@@ -44,11 +44,17 @@ export async function POST(request: Request) {
   try {
     const upstream = await fetch(target, {
       method,
-      redirect: 'error',
+      redirect: 'manual',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${input.apiKey}` },
       body: method === 'POST' ? JSON.stringify(input.body ?? {}) : undefined,
       signal: AbortSignal.timeout(120_000)
     });
+    if (upstream.status >= 300 && upstream.status < 400) {
+      return Response.json(
+        { error: { message: '中转站返回了重定向，请直接填写最终的 HTTPS API 地址' } },
+        { status: 502, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
     const headers = new Headers({ 'Content-Type': upstream.headers.get('Content-Type') || 'application/json', 'Cache-Control': 'no-store' });
     return new Response(upstream.body, { status: upstream.status, headers });
   } catch (error) {
