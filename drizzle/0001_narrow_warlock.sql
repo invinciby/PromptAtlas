@@ -1,0 +1,2 @@
+ALTER TABLE `prompt_pairs` ADD `owner_id` text DEFAULT '' NOT NULL;--> statement-breakpoint
+CREATE INDEX `idx_prompt_pairs_owner_category_created_at` ON `prompt_pairs` (`owner_id`,`category`,`created_at`);

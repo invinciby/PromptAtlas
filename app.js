@@ -2,6 +2,34 @@ const views = [...document.querySelectorAll('.view')];
 const navItems = [...document.querySelectorAll('.nav-item')];
 const toast = document.getElementById('toast');
 
+async function loadCurrentUser() {
+  const name = document.getElementById('userName');
+  const email = document.getElementById('userEmail');
+  const avatar = document.getElementById('userAvatar');
+  const action = document.getElementById('userAction');
+
+  try {
+    const response = await fetch('/api/session', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+    const session = await response.json();
+    if (!session.authenticated) throw new Error('anonymous');
+
+    name.textContent = session.user.name;
+    email.textContent = session.user.email || '个人工作区';
+    avatar.textContent = [...session.user.name][0]?.toUpperCase() || 'U';
+    action.textContent = '退出';
+    action.href = '/signout-with-chatgpt?return_to=/';
+    document.documentElement.dataset.authenticated = 'true';
+  } catch {
+    name.textContent = '尚未登录';
+    email.textContent = '登录后同步个人内容库';
+    avatar.textContent = '?';
+    action.textContent = '登录';
+    action.href = '/signin-with-chatgpt?return_to=/';
+  }
+}
+
+loadCurrentUser();
+
 function showToast(title, message = '操作成功') {
   toast.querySelector('b').textContent = title;
   toast.querySelector('small').textContent = message;

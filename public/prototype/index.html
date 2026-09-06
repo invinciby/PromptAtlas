@@ -41,11 +41,11 @@
         <div class="usage-bar"><i style="width:0"></i></div>
         <small>连接自己的模型，不限次数</small>
       </div>
-      <button class="profile">
-        <span class="avatar">林</span>
-        <span><b>林研究员</b><small>个人工作区</small></span>
-        <span>•••</span>
-      </button>
+      <div class="profile" id="userProfile" aria-live="polite">
+        <span class="avatar" id="userAvatar">…</span>
+        <span><b id="userName">正在识别账号</b><small id="userEmail">ChatGPT 登录</small></span>
+        <a id="userAction" href="/signin-with-chatgpt?return_to=/" target="_top">登录</a>
+      </div>
     </div>
   </aside>
 

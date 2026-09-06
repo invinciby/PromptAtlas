@@ -1,4 +1,5 @@
 import { getDatabase, getFiles } from '@/db';
+import { getAuthenticatedUser, unauthorized } from '@/app/auth';
 
 export const runtime = 'edge';
 
@@ -9,12 +10,17 @@ function json(data: unknown, status = 200) {
   return Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
 }
 
-export async function GET() {
+export async function GET(request: Request) {
+  const user = getAuthenticatedUser(request);
+  if (!user) return unauthorized();
   try {
+    // This site was private before account ownership was introduced, so its
+    // existing rows belong to the first (owner) account that opens the update.
+    await getDatabase().prepare("UPDATE prompt_pairs SET owner_id = ? WHERE owner_id = ''").bind(user.id).run();
     const result = await getDatabase().prepare(`
       SELECT id, title, prompt, category, model, frame, colors, image_name, image_type, image_size, created_at
-      FROM prompt_pairs ORDER BY created_at DESC LIMIT 200
-    `).all();
+      FROM prompt_pairs WHERE owner_id = ? ORDER BY created_at DESC LIMIT 200
+    `).bind(user.id).all();
     return json({ items: result.results.map((row: Record<string, unknown>) => ({
       id: row.id,
       title: row.title,
@@ -36,6 +42,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const user = getAuthenticatedUser(request);
+  if (!user) return unauthorized();
   let uploadedKey = '';
   try {
     const form = await request.formData();
@@ -68,9 +76,9 @@ export async function POST(request: Request) {
     const createdAt = Date.now();
     await getDatabase().prepare(`
       INSERT INTO prompt_pairs
-      (id, title, prompt, category, model, frame, colors, image_key, image_name, image_type, image_size, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).bind(id, title, prompt, category, model || null, frame.slice(0, 120), JSON.stringify(colors), uploadedKey, image.name.slice(0, 200), image.type, image.size, createdAt).run();
+      (id, owner_id, title, prompt, category, model, frame, colors, image_key, image_name, image_type, image_size, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).bind(id, user.id, title, prompt, category, model || null, frame.slice(0, 120), JSON.stringify(colors), uploadedKey, image.name.slice(0, 200), image.type, image.size, createdAt).run();
     return json({ item: { id, title, prompt, category, model, frame, colors, createdAt, imageUrl: `/api/images/${id}` } }, 201);
   } catch (error) {
     if (uploadedKey) await getFiles().delete(uploadedKey).catch(() => undefined);

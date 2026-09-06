@@ -2,6 +2,7 @@ import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 export const promptPairs = sqliteTable('prompt_pairs', {
   id: text('id').primaryKey(),
+  ownerId: text('owner_id').notNull().default(''),
   title: text('title').notNull(),
   prompt: text('prompt').notNull(),
   category: text('category').notNull(),
@@ -14,5 +15,6 @@ export const promptPairs = sqliteTable('prompt_pairs', {
   imageSize: integer('image_size').notNull(),
   createdAt: integer('created_at').notNull()
 }, (table) => [
-  index('idx_prompt_pairs_category_created_at').on(table.category, table.createdAt)
+  index('idx_prompt_pairs_category_created_at').on(table.category, table.createdAt),
+  index('idx_prompt_pairs_owner_category_created_at').on(table.ownerId, table.category, table.createdAt)
 ]);
