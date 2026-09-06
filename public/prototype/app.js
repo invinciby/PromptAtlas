@@ -8,10 +8,17 @@ function getConnection() {
   catch { return null; }
 }
 
-function endpoint(baseUrl, path) {
+function normalizeBaseUrl(baseUrl) {
   const url = new URL(baseUrl);
   if (url.protocol !== 'https:' && url.hostname !== 'localhost' && url.hostname !== '127.0.0.1') throw new Error('Base URL 必须使用 HTTPS');
-  return `${url.href.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`;
+  const endpointSuffixes = ['/chat/completions', '/images/generations', '/models'];
+  let pathname = url.pathname.replace(/\/+$/, '');
+  const suffix = endpointSuffixes.find(item => pathname.endsWith(item));
+  if (suffix) pathname = pathname.slice(0, -suffix.length);
+  url.pathname = pathname || '/';
+  url.search = '';
+  url.hash = '';
+  return url.href.replace(/\/+$/, '');
 }
 
 async function modelRequest(path, options = {}) {
@@ -25,7 +32,17 @@ async function modelRequest(path, options = {}) {
 async function proxyRequest(config,path,options={}) {
   const response = await fetch('/api/model-proxy', { method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({baseUrl:config.baseUrl,apiKey:config.apiKey,path,method:options.method||'POST',body:options.body?JSON.parse(options.body):undefined}) });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data?.error?.message || data?.message || `模型服务返回 ${response.status}`);
+  if (!response.ok) {
+    const fallback = response.status === 401 ? 'API Key 无效或中转站拒绝了鉴权'
+      : response.status === 403 ? 'API Key 没有访问权限，或请求被中转站拦截'
+      : response.status === 404 ? '接口不存在，请检查 Base URL 是否包含正确的 API 前缀（通常是 /v1）'
+      : response.status === 429 ? '中转站额度不足或请求过于频繁'
+      : response.status >= 500 ? '中转站当前不可用，请稍后重试'
+      : `模型服务返回 ${response.status}`;
+    const error = new Error(data?.error?.message || data?.message || fallback);
+    error.status = response.status;
+    throw error;
+  }
   return data;
 }
 
@@ -227,14 +244,27 @@ document.getElementById('testConnection').addEventListener('click', async event 
   const draft={baseUrl:document.getElementById('baseUrl').value.trim(),apiKey:document.getElementById('apiKey').value.trim()};
   if(!draft.baseUrl||!draft.apiKey)return showToast('配置不完整','请填写 Base URL 和 API Key');
   btn.disabled=true;btn.textContent = '连接中…';
-  try{endpoint(draft.baseUrl,'/models');await proxyRequest(draft,'/models',{method:'GET'});btn.textContent='✓ 连接成功';showToast('模型服务连接成功','Base URL 与 API Key 可用');}
-  catch(error){btn.textContent='测试连接';showToast('连接失败',error instanceof Error?error.message:'请检查配置或中转站 CORS 设置');}
+  try{
+    draft.baseUrl=normalizeBaseUrl(draft.baseUrl);
+    document.getElementById('baseUrl').value=draft.baseUrl;
+    await proxyRequest(draft,'/models',{method:'GET'});
+    btn.textContent='✓ 连接成功';showToast('模型服务连接成功','Base URL 与 API Key 可用');
+  }
+  catch(error){
+    if(error && [404,405,501].includes(error.status)){
+      btn.textContent='✓ 服务可达';
+      showToast('中转站可以访问','该服务未开放模型列表；请保存配置后直接尝试优化或生图');
+    }else{
+      btn.textContent='测试连接';
+      showToast('连接失败',error instanceof Error?error.message:'请检查 Base URL 与中转站状态');
+    }
+  }
   finally{btn.disabled=false;}
 });
 document.getElementById('saveConnection').addEventListener('click', event => {
   const config = { name: document.getElementById('configName').value.trim(),baseUrl:document.getElementById('baseUrl').value.trim(),apiKey:document.getElementById('apiKey').value.trim(),textModel:document.getElementById('textModelName').value.trim(),imageModel:document.getElementById('imageModelName').value.trim() };
   if(!config.baseUrl||!config.apiKey||!config.textModel){event.preventDefault();return showToast('配置不完整','Base URL、API Key 和优化模型为必填项');}
-  try{endpoint(config.baseUrl,'/models');}catch(error){event.preventDefault();return showToast('Base URL 不可用',error instanceof Error?error.message:'请输入有效地址');}
+  try{config.baseUrl=normalizeBaseUrl(config.baseUrl);document.getElementById('baseUrl').value=config.baseUrl;}catch(error){event.preventDefault();return showToast('Base URL 不可用',error instanceof Error?error.message:'请输入有效地址');}
   localStorage.setItem('promptatlas-config', JSON.stringify(config));
   refreshConnectionUI();setTimeout(() => showToast('模型连接已保存', `${config.name} · 仅保存在当前浏览器`), 100);
 });

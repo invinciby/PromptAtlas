@@ -27,6 +27,13 @@ export async function POST(request: Request) {
   try {
     const base = new URL(input.baseUrl);
     if (base.protocol !== 'https:' || isPrivateHost(base.hostname) || base.username || base.password) throw new Error('unsafe');
+    const endpointSuffixes = ['/chat/completions', '/images/generations', '/models'];
+    let pathname = base.pathname.replace(/\/+$/, '');
+    const suffix = endpointSuffixes.find((item) => pathname.endsWith(item));
+    if (suffix) pathname = pathname.slice(0, -suffix.length);
+    base.pathname = pathname || '/';
+    base.search = '';
+    base.hash = '';
     target = new URL(`${base.href.replace(/\/+$/, '')}/${input.path.replace(/^\/+/, '')}`);
     if (target.origin !== base.origin) throw new Error('unsafe');
   } catch {
