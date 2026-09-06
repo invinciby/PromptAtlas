@@ -15,6 +15,13 @@
       "when": 1788678166830,
       "tag": "0001_narrow_warlock",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1788684466966,
+      "tag": "0002_ordinary_quasimodo",
+      "breakpoints": true
     }
   ]
 }

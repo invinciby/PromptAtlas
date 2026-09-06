@@ -1,0 +1,2 @@
+ALTER TABLE `prompt_pairs` ADD `visibility` text DEFAULT 'private' NOT NULL;--> statement-breakpoint
+CREATE INDEX `idx_prompt_pairs_visibility_created_at` ON `prompt_pairs` (`visibility`,`created_at`);

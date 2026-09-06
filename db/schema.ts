@@ -7,6 +7,7 @@ export const promptPairs = sqliteTable('prompt_pairs', {
   prompt: text('prompt').notNull(),
   category: text('category').notNull(),
   model: text('model'),
+  visibility: text('visibility', { enum: ['private', 'public'] }).notNull().default('private'),
   frame: text('frame').notNull(),
   colors: text('colors').notNull(),
   imageKey: text('image_key').notNull(),
@@ -16,5 +17,6 @@ export const promptPairs = sqliteTable('prompt_pairs', {
   createdAt: integer('created_at').notNull()
 }, (table) => [
   index('idx_prompt_pairs_category_created_at').on(table.category, table.createdAt),
-  index('idx_prompt_pairs_owner_category_created_at').on(table.ownerId, table.category, table.createdAt)
+  index('idx_prompt_pairs_owner_category_created_at').on(table.ownerId, table.category, table.createdAt),
+  index('idx_prompt_pairs_visibility_created_at').on(table.visibility, table.createdAt)
 ]);

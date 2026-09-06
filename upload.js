@@ -31,7 +31,7 @@
   async function saveCloudPair(pair) {
     const form = new FormData();
     form.append('image', pair.image, pair.image.name || 'prompt-image.png');
-    for (const key of ['title', 'prompt', 'category', 'model', 'frame']) form.append(key, pair[key] || '');
+    for (const key of ['title', 'prompt', 'category', 'model', 'frame', 'visibility']) form.append(key, pair[key] || '');
     form.append('colors', JSON.stringify(pair.colors));
     const response = await fetch('/api/pairs', { method: 'POST', body: form });
     const data = await response.json().catch(() => ({}));
@@ -42,6 +42,15 @@
     const response = await fetch(`/api/pairs/${encodeURIComponent(id)}`, { method: 'DELETE', headers: { Accept: 'application/json' } });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || '云端删除失败');
+  }
+  async function updateCloudPairVisibility(id, visibility) {
+    const response = await fetch(`/api/pairs/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ visibility })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || '可见范围更新失败');
   }
   async function deleteLocalPair(id) {
     const db = await dbReady;
@@ -64,7 +73,6 @@
   document.querySelector('.draft-state').textContent='本机保存 · 无需上传到云端';
   document.querySelector('.drop-empty small').textContent='图片保存在当前浏览器；请上传需要提取配色的图片区域';
   document.querySelector('.mini-preview span').textContent='原图预览 · 配色来自整张图片';
-  document.querySelector('.visibility-row').hidden=true;
   document.querySelector('.preview-tools button:last-child').remove();
   document.querySelector('.drop-empty button').addEventListener('click',event=>{event.preventDefault();$('imageUpload').click();});
   $('replaceImage').addEventListener('click',event=>{event.preventDefault();$('imageUpload').click();});
@@ -91,12 +99,12 @@
   $('dropZone').addEventListener('drop',e=>receive(e.dataTransfer.files[0]));
   $('uploadPrompt').maxLength=5000;
   const count=()=>$('uploadCharCount').textContent=`${$('uploadPrompt').value.length} / 5000`;
-  ['uploadPrompt','pairTitle','pairModel'].forEach(id=>$(id).addEventListener('input',()=>{count();saveDraftSoon();}));
+  ['uploadPrompt','pairTitle','pairModel','pairVisibility'].forEach(id=>$(id).addEventListener('input',()=>{count();saveDraftSoon();}));
   document.querySelectorAll('[data-pair-category]').forEach(button=>button.addEventListener('click',()=>{
     document.querySelectorAll('[data-pair-category]').forEach(item=>item.classList.toggle('active',item===button)); saveDraftSoon();
   }));
   $('pastePrompt').addEventListener('click',async()=>{try{$('uploadPrompt').value=(await navigator.clipboard.readText()).slice(0,5000);count();saveDraftSoon();}catch{showToast('请手动粘贴','点击 Prompt 输入框后使用粘贴快捷键');}});
-  function record(id) {return {id,title:$('pairTitle').value.trim(),prompt:$('uploadPrompt').value.trim(),model:$('pairModel').value.trim(),category:document.querySelector('[data-pair-category].active').dataset.pairCategory,image:picture?.blob,colors:[...colors],frame:choose.value,createdAt:Date.now()};}
+  function record(id) {return {id,title:$('pairTitle').value.trim(),prompt:$('uploadPrompt').value.trim(),model:$('pairModel').value.trim(),category:document.querySelector('[data-pair-category].active').dataset.pairCategory,image:picture?.blob,colors:[...colors],frame:choose.value,visibility:$('pairVisibility').value,ownedByCurrentUser:true,createdAt:Date.now()};}
   function saveDraftSoon(){clearTimeout(draftTimer);draftTimer=setTimeout(()=>persist(record('draft')).catch(()=>showToast('草稿未保存','浏览器存储不可用或空间不足')),600);}
   $('saveDraft').addEventListener('click',async()=>{try{await persist(record('draft'));showToast('草稿已保存','刷新页面后可以继续填写');}catch{showToast('保存失败','浏览器存储不可用或空间不足');}});
   function palette() {
@@ -179,16 +187,17 @@
   const detail=document.createElement('dialog');detail.className='pair-detail';document.body.append(detail);
   function pairImageUrl(pair){ return pair.imageUrl || URL.createObjectURL(pair.image); }
   function refreshWorkspace() {
-    const total=1+pairs.length;
+    const ownedPairs=pairs.filter(pair=>pair.ownedByCurrentUser!==false),total=1+ownedPairs.length;
     $('workspaceTotal').textContent=String(total);$('workspacePrompts').textContent=String(total);$('workspaceImages').textContent=String(total);
     const list=$('workspaceList');list.querySelectorAll('[data-pair-row]').forEach(row=>row.remove());
-    pairs.slice().reverse().slice(0,12).forEach(pair=>{
+    ownedPairs.slice().reverse().slice(0,12).forEach(pair=>{
       const row=document.createElement('div'),thumb=document.createElement('span'),copy=document.createElement('p'),title=document.createElement('b'),meta=document.createElement('small'),badge=document.createElement('em');
-      row.dataset.pairRow=pair.id;thumb.className='project-thumb teal';thumb.textContent='▧';title.textContent=pair.title;meta.textContent=`${pair.category} · ${pair.frame} · ${pair.model||'模型未填写'}`;badge.textContent='个人';
+      row.dataset.pairRow=pair.id;thumb.className='project-thumb teal';thumb.textContent='▧';title.textContent=pair.title;meta.textContent=`${pair.category} · ${pair.frame} · ${pair.model||'模型未填写'}`;badge.textContent=pair.visibility==='public'?'公开可见':'仅自己可见';
       copy.append(title,meta);row.append(thumb,copy,badge);row.tabIndex=0;row.setAttribute('role','button');row.onclick=()=>showPair(pair);row.onkeydown=event=>{if(event.key==='Enter')showPair(pair);};list.prepend(row);
     });
   }
   async function deletePair(pair) {
+    if(pair.ownedByCurrentUser===false)return showToast('无法删除','共享内容只能由上传者删除');
     if(!window.confirm(`确定删除“${pair.title}”吗？\n\n图片、Prompt、配色和框架信息都会被删除，此操作无法撤销。`))return;
     const button=detail.querySelector('.danger-btn');if(button){button.disabled=true;button.textContent='正在删除…';}
     try{
@@ -200,17 +209,30 @@
       showToast('内容已删除','图片和对应 Prompt 已从内容库移除');
     }catch(error){showToast('删除失败',error instanceof Error?error.message:'请稍后重试');if(button){button.disabled=false;button.textContent='删除内容';}}
   }
+  async function togglePairVisibility(pair) {
+    if(pair.ownedByCurrentUser===false)return;
+    const next=pair.visibility==='public'?'private':'public';
+    const button=detail.querySelector('[data-visibility-action]');if(button)button.disabled=true;
+    try{
+      if(cloudAvailable)await updateCloudPairVisibility(pair.id,next);else{pair.visibility=next;await persist(pair);}
+      pair.visibility=next;
+      const badge=document.querySelector(`[data-pair-id="${CSS.escape(pair.id)}"] .visibility-badge`);
+      if(badge){badge.className=`visibility-badge ${next}`;badge.textContent=next==='public'?'公开可见':'仅自己可见';}
+      refreshWorkspace();showPair(pair);showToast('可见范围已更新',next==='public'?'其他已登录用户现在可以查看和复用':'此内容现在仅你自己可见');
+    }catch(error){showToast('更新失败',error instanceof Error?error.message:'请稍后重试');if(button)button.disabled=false;}
+  }
   function showPair(pair){
     detail.replaceChildren();const heading=document.createElement('h2'),img=document.createElement('img'),prompt=document.createElement('pre'),meta=document.createElement('p'),swatches=document.createElement('div'),actions=document.createElement('div');
-    heading.textContent=pair.title;img.src=pairImageUrl(pair);img.alt=pair.title;prompt.textContent=pair.prompt;meta.textContent=`${pair.category} · ${pair.frame} · ${pair.model||'模型未填写'}`;swatches.className='pair-swatches';pair.colors.forEach(c=>{const i=document.createElement('i');i.style.background=c;i.title=c;swatches.append(i);});actions.className='detail-controls';
-    for(const [label,handler] of [['删除内容',()=>deletePair(pair)],['关闭',()=>detail.close()],['复制 Prompt',async()=>{try{await navigator.clipboard.writeText(pair.prompt);showToast('已复制 Prompt');}catch{showToast('请手动复制','选中上方文字进行复制');}}],['基于此案例尝试',()=>{$('labPrompt').value=pair.prompt+`\n配色：${pair.colors.join('、')}\n框架：${pair.frame}`;detail.close();openView('lab');}]]){const b=document.createElement('button');b.className=label==='删除内容'?'secondary-btn danger-btn':'secondary-btn';b.textContent=label;b.onclick=handler;actions.append(b);}
+    heading.textContent=pair.title;img.src=pairImageUrl(pair);img.alt=pair.title;prompt.textContent=pair.prompt;meta.textContent=`${pair.category} · ${pair.frame} · ${pair.model||'模型未填写'} · ${pair.visibility==='public'?'公开可见':'仅自己可见'}`;swatches.className='pair-swatches';pair.colors.forEach(c=>{const i=document.createElement('i');i.style.background=c;i.title=c;swatches.append(i);});actions.className='detail-controls';
+    const controls=[];if(pair.ownedByCurrentUser!==false)controls.push(['删除内容',()=>deletePair(pair),'delete'],[pair.visibility==='public'?'设为仅自己可见':'设为公开可见',()=>togglePairVisibility(pair),'visibility']);controls.push(['关闭',()=>detail.close()],['复制 Prompt',async()=>{try{await navigator.clipboard.writeText(pair.prompt);showToast('已复制 Prompt');}catch{showToast('请手动复制','选中上方文字进行复制');}}],['基于此案例尝试',()=>{$('labPrompt').value=pair.prompt+`\n配色：${pair.colors.join('、')}\n框架：${pair.frame}`;detail.close();openView('lab');}]);
+    for(const [label,handler,kind] of controls){const b=document.createElement('button');b.className=kind==='delete'?'secondary-btn danger-btn':'secondary-btn';if(kind==='visibility')b.dataset.visibilityAction='true';b.textContent=label;b.onclick=handler;actions.append(b);}
     detail.append(heading,img,meta,swatches,prompt,actions);detail.onclose=()=>{if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);};detail.showModal();
   }
   function renderPair(pair){
     if(document.querySelector(`[data-pair-id="${CSS.escape(pair.id)}"]`))return;
     const card=document.createElement('article');card.className='gallery-card';card.dataset.category=categories[pair.category];card.dataset.title=pair.title;card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label',`查看 ${pair.title}`);
     card.dataset.pairId=pair.id;const img=document.createElement('img');img.className='pair-cover';img.src=pairImageUrl(pair);img.alt=pair.title;
-    const body=document.createElement('div');body.className='card-body';const tag=document.createElement('div');tag.className='tags';const t=document.createElement('span');t.textContent=pair.category;tag.append(t);
+    const body=document.createElement('div');body.className='card-body';const tag=document.createElement('div');tag.className='tags';const t=document.createElement('span'),visibility=document.createElement('span');t.textContent=pair.category;visibility.className=`visibility-badge ${pair.visibility==='public'?'public':'private'}`;visibility.textContent=pair.visibility==='public'?(pair.ownedByCurrentUser===false?'他人共享':'公开可见'):'仅自己可见';tag.append(t,visibility);
     const title=document.createElement('h3');title.textContent=pair.title;const desc=document.createElement('p');desc.textContent=pair.frame;const sw=document.createElement('div');sw.className='pair-swatches';pair.colors.forEach(c=>{const i=document.createElement('i');i.style.background=c;i.title=c;sw.append(i);});body.append(tag,title,desc,sw);card.append(img,body);card.onclick=()=>showPair(pair);card.onkeydown=e=>{if(e.key==='Enter')showPair(pair);};$('gallery').prepend(card);
     refreshWorkspace();
   }
@@ -229,7 +251,7 @@
     const usingCloud=await loadCloudPairs();
     if(!usingCloud)records.filter(r=>r.id!=='draft').sort((a,b)=>a.createdAt-b.createdAt).forEach(r=>{pairs.push(r);renderPair(r);});
     const draft=records.find(r=>r.id==='draft');if(!draft){refreshWorkspace();return;}
-    $('pairTitle').value=draft.title||'';$('uploadPrompt').value=draft.prompt||'';$('pairModel').value=draft.model||'';count();
+    $('pairTitle').value=draft.title||'';$('uploadPrompt').value=draft.prompt||'';$('pairModel').value=draft.model||'';$('pairVisibility').value=draft.visibility==='public'?'public':'private';count();
     document.querySelectorAll('[data-pair-category]').forEach(b=>b.classList.toggle('active',b.dataset.pairCategory===draft.category));
     if(draft.image)setPicture(draft.image);choose.value=draft.frame||'';colors=draft.colors||[];
     if(colors.length){palette();$('analysisPlaceholder').hidden=true;$('analysisResult').hidden=false;$('frameName').textContent=choose.value;}refreshWorkspace();
@@ -241,7 +263,7 @@
       description:'列出当前内容库中的 Prompt—图片对及其分类、模型、配色和框架。',
       inputSchema:{type:'object',properties:{category:{type:'string'}},additionalProperties:false},
       annotations:{readOnlyHint:true,untrustedContentHint:true},
-      execute:({category}={})=>({items:pairs.filter(pair=>!category||pair.category===category).map(({id,title,category:modelCategory,model,frame,colors})=>({id,title,category:modelCategory,model,frame,colors}))})
+      execute:({category}={})=>({items:pairs.filter(pair=>!category||pair.category===category).map(({id,title,category:modelCategory,model,frame,colors,visibility,ownedByCurrentUser})=>({id,title,category:modelCategory,model,frame,colors,visibility,ownedByCurrentUser}))})
     });
     modelContext.registerTool({
       name:'open_prompt_image_upload',title:'打开内容上传',

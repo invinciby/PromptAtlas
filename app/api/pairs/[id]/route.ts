@@ -7,6 +7,25 @@ function json(data: unknown, status = 200) {
   return Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
 }
 
+export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
+  const user = getAuthenticatedUser(request);
+  if (!user) return unauthorized();
+
+  const { id } = await context.params;
+  const body = await request.json().catch(() => null) as { visibility?: unknown } | null;
+  const visibility = body?.visibility;
+  if (visibility !== 'private' && visibility !== 'public') {
+    return json({ error: '可见范围不正确' }, 400);
+  }
+
+  const result = await getDatabase().prepare(
+    'UPDATE prompt_pairs SET visibility = ? WHERE id = ? AND owner_id = ?'
+  ).bind(visibility, id, user.id).run();
+
+  if (!result.meta.changes) return json({ error: '内容不存在或无权修改' }, 404);
+  return json({ updated: true, id, visibility });
+}
+
 export async function DELETE(request: Request, context: { params: Promise<{ id: string }> }) {
   const user = getAuthenticatedUser(request);
   if (!user) return unauthorized();
