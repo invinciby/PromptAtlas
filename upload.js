@@ -2,7 +2,7 @@
   const $ = id => document.getElementById(id);
   let picture = null, colors = [], pairs = [], draftTimer, cloudAvailable = false;
   const categories = {'科研论文绘图':'论文绘图','实验结果绘图':'实验结果','项目答辩 / 基金':'项目答辩','知识学习故事图':'知识故事'};
-  const frames = ['待选择','左右对照','上下流程','中心辐射','三角循环 + 中心目标','环形流程','时间轴','多面板网格','中心主体 + 周边要素','自由排版'];
+  const frames = ['左右对照','上下流程','中心辐射','三角循环 + 中心目标','环形流程','横向时间轴','纵向时间轴','多面板网格','中心主体 + 周边要素','分层叙事','自由排版'];
   const dbReady = new Promise((resolve,reject) => {
     const request = indexedDB.open('promptatlas-library',1);
     request.onupgradeneeded = () => request.result.createObjectStore('assets',{keyPath:'id'});
@@ -38,15 +38,16 @@
     if (!response.ok) throw new Error(data.error || '云端上传失败');
     return data.item;
   }
-  const choose = document.createElement('select'); choose.className='frame-select'; choose.setAttribute('aria-label','框架结构');
-  frames.forEach(name=>choose.add(new Option(name,name)));
+  const choose = document.createElement('input'); choose.className='frame-select'; choose.setAttribute('aria-label','框架结构');choose.setAttribute('list','frameOptions');choose.placeholder='自动识别，或输入自定义框架';
+  const frameOptions=document.createElement('datalist');frameOptions.id='frameOptions';frames.forEach(name=>frameOptions.append(new Option(name,name)));
   $('changeFrame').replaceWith(choose);
+  choose.after(frameOptions);
   document.querySelector('.frame-thumb').textContent='▦';
-  document.querySelector('.confidence').textContent='手动确认';
-  $('frameName').textContent='选择图片的整体框架';
-  $('frameDesc').textContent='当前未连接识图模型，请从下方选择最接近的框架。';
-  choose.addEventListener('change',()=>{$('frameName').textContent=choose.value;saveDraftSoon();});
-  document.querySelector('.upload-title p').textContent='收藏图片和生成它的 Prompt，提取配色、选择框架，方便下次查找与复用。';
+  document.querySelector('.confidence').textContent='等待识别';
+  $('frameName').textContent='等待读取图片框架';
+  $('frameDesc').textContent='分析后会自动填写结构名称，也可以输入任意自定义框架。';
+  choose.addEventListener('input',()=>{$('frameName').textContent=choose.value||'自定义框架';$('frameDesc').textContent='已采用手动编辑的框架名称。';document.querySelector('.confidence').textContent='手动确认';saveDraftSoon();});
+  document.querySelector('.upload-title p').textContent='收藏图片和生成它的 Prompt，自动提取配色与框架，也可随时手动修正。';
   document.querySelector('.draft-state').textContent='本机保存 · 无需上传到云端';
   document.querySelector('.drop-empty small').textContent='图片保存在当前浏览器；请上传需要提取配色的图片区域';
   document.querySelector('.mini-preview span').textContent='原图预览 · 配色来自整张图片';
@@ -68,6 +69,7 @@
       setPicture(file); colors=[]; $('analysisResult').hidden=true;$('analysisPlaceholder').hidden=false;
       if (!$('pairTitle').value) $('pairTitle').value=file.name.replace(/\.[^.]+$/,'');
       saveDraftSoon();
+      await analyze();
     } catch { showToast('无法读取图片','文件可能损坏，请换一张图片'); }
   }
   $('imageUpload').addEventListener('change',e=>receive(e.target.files[0]));
@@ -125,12 +127,39 @@
     addDistinct(selected,candidates.sort((a,b)=>b.n-a.n),6,34);
     return selected.map(rgb=>'#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join(''));
   }
+  async function inferFrame(blob) {
+    const bitmap=await createImageBitmap(blob),canvas=document.createElement('canvas');
+    const ratio=Math.min(1,150/Math.max(bitmap.width,bitmap.height));canvas.width=Math.max(9,Math.round(bitmap.width*ratio));canvas.height=Math.max(9,Math.round(bitmap.height*ratio));
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+    const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data,w=canvas.width,h=canvas.height;
+    const border=[];
+    for(let x=0;x<w;x+=Math.max(1,Math.floor(w/30))){for(const y of [0,h-1]){const i=(y*w+x)*4;border.push([pixels[i],pixels[i+1],pixels[i+2]]);}}
+    for(let y=0;y<h;y+=Math.max(1,Math.floor(h/30))){for(const x of [0,w-1]){const i=(y*w+x)*4;border.push([pixels[i],pixels[i+1],pixels[i+2]]);}}
+    const bg=[0,1,2].map(channel=>border.reduce((sum,p)=>sum+p[channel],0)/border.length);
+    const cells=Array(9).fill(0),totals=Array(9).fill(0),distance=(r,g,b)=>Math.hypot(r-bg[0],g-bg[1],b-bg[2]);
+    for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){const cell=Math.min(2,Math.floor(y*3/h))*3+Math.min(2,Math.floor(x*3/w)),i=(y*w+x)*4;totals[cell]++;if(pixels[i+3]>100&&distance(pixels[i],pixels[i+1],pixels[i+2])>42)cells[cell]++;}
+    const d=cells.map((n,i)=>n/Math.max(1,totals[i])),avg=d.reduce((a,b)=>a+b,0)/9;
+    const rows=[(d[0]+d[1]+d[2])/3,(d[3]+d[4]+d[5])/3,(d[6]+d[7]+d[8])/3];
+    const cols=[(d[0]+d[3]+d[6])/3,(d[1]+d[4]+d[7])/3,(d[2]+d[5]+d[8])/3];
+    const active=d.filter(v=>v>Math.max(.07,avg*.75)).length,outer=(d[1]+d[3]+d[5]+d[7])/4;
+    let result;
+    if(d[4]>Math.max(.13,avg*1.35)&&outer>avg*.65)result=['中心主体 + 周边要素','主体集中在画面中央，外围分布多个说明或关联要素。',Math.min(93,Math.round(72+d[4]*30))];
+    else if(active>=6&&Math.max(...d)-Math.min(...d)<.24)result=['多面板网格','内容较均匀地分布在多个区域，接近网格或多面板结构。',82];
+    else if(w/h>1.65&&cols[0]>.06&&cols[2]>.06)result=['横向时间轴','信息沿水平方向展开，适合流程、阶段或时间顺序。',79];
+    else if(h/w>1.35&&rows[0]>.06&&rows[2]>.06)result=['纵向时间轴','信息沿垂直方向展开，适合逐层推进的流程。',79];
+    else if(cols[0]>cols[1]*1.18&&cols[2]>cols[1]*1.18)result=['左右对照','主要内容分别位于左右两侧，中部用于连接或对照。',81];
+    else if(rows[0]>rows[1]*1.16&&rows[2]>rows[1]*1.16)result=['上下流程','主要内容上下分布，呈纵向传递或对照关系。',78];
+    else if(d[4]>avg*1.2)result=['中心辐射','视觉重心位于中央，信息围绕中心组织。',76];
+    else if(rows[2]>rows[0]*1.3)result=['分层叙事','画面按层次组织，底部承载较多总结或基础信息。',73];
+    else result=['自由排版','未检测到稳定的预设结构，已保留为可自由命名的版式。',64];
+    return {name:result[0],desc:result[1],confidence:result[2]};
+  }
   async function analyze() {
     if(!picture)return showToast('请先选择图片','添加一张图片后提取配色');
     $('analyzeBtn').disabled=true;$('analysisPlaceholder').hidden=true;$('analysisResult').hidden=true;$('analysisLoading').hidden=false;
-    $('analysisStatus').textContent='从图片像素中提取主要颜色';
-    try{colors=await extract(picture.blob);if(!colors.length)throw new Error('empty');palette();$('analysisResult').hidden=false;document.querySelectorAll('[data-upload-step]').forEach(el=>el.classList.toggle('active',el.dataset.uploadStep==='2'));saveDraftSoon();}
-    catch{showToast('未能提取配色','请检查图片内容后重新选择');$('analysisPlaceholder').hidden=false;}
+    $('analysisStatus').textContent='正在提取配色并读取版面分布';
+    try{const analysis=await Promise.all([extract(picture.blob),inferFrame(picture.blob)]);colors=analysis[0];if(!colors.length)throw new Error('empty');const frame=analysis[1];choose.value=frame.name;$('frameName').textContent=frame.name;$('frameDesc').textContent=frame.desc;document.querySelector('.confidence').textContent=`${frame.confidence}% 本地识别 · 可修改`;palette();$('analysisResult').hidden=false;document.querySelectorAll('[data-upload-step]').forEach(el=>el.classList.toggle('active',el.dataset.uploadStep==='2'));saveDraftSoon();}
+    catch{showToast('未能完成图片分析','请检查图片内容后重新选择');$('analysisPlaceholder').hidden=false;}
     finally{$('analysisLoading').hidden=true;$('analyzeBtn').disabled=false;}
   }
   $('analyzeBtn').addEventListener('click',analyze);$('reanalyze').addEventListener('click',analyze);
@@ -151,7 +180,7 @@
   }
   $('savePair').addEventListener('click',async()=>{
     if(!picture||!$('pairTitle').value.trim()||!$('uploadPrompt').value.trim())return showToast('请补齐必填内容','图片、标题和 Prompt 均需要填写');
-    if(choose.value==='待选择')return showToast('请选择框架','选择最接近的结构，也可以选择自由排版');
+    if(!choose.value.trim())return showToast('请确认框架','可使用自动识别结果，也可以输入自定义结构');
     const pair=record(crypto.randomUUID());$('savePair').disabled=true;clearTimeout(draftTimer);
     try{
       const saved=cloudAvailable?await saveCloudPair(pair):(await persist(pair),pair);
@@ -166,7 +195,7 @@
     const draft=records.find(r=>r.id==='draft');if(!draft)return;
     $('pairTitle').value=draft.title||'';$('uploadPrompt').value=draft.prompt||'';$('pairModel').value=draft.model||'';count();
     document.querySelectorAll('[data-pair-category]').forEach(b=>b.classList.toggle('active',b.dataset.pairCategory===draft.category));
-    if(draft.image)setPicture(draft.image);choose.value=draft.frame||'待选择';colors=draft.colors||[];
+    if(draft.image)setPicture(draft.image);choose.value=draft.frame||'';colors=draft.colors||[];
     if(colors.length){palette();$('analysisPlaceholder').hidden=true;$('analysisResult').hidden=false;$('frameName').textContent=choose.value;}
   }).catch(()=>showToast('本地存储不可用','可体验上传和配色分析，保存需要允许浏览器存储'));
   const modelContext=document.modelContext;
