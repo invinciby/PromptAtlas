@@ -314,6 +314,75 @@ document.getElementById('useOptimizedPrompt').addEventListener('click',()=>{
   if(output)document.getElementById('labPrompt').value=output;
 });
 
+let generationFavorites=[];
+
+function notifyGenerationFavoriteCount(){
+  window.generationFavoriteCount=generationFavorites.length;
+  window.dispatchEvent(new CustomEvent('generation-favorites-changed',{detail:{count:generationFavorites.length}}));
+}
+
+async function generationApi(path='',options={}){
+  const response=await fetch(`/api/generations${path}`,{headers:{Accept:'application/json',...(options.headers||{})},...options});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok){
+    const message=response.status===401?'请先登录云端网页后再收藏生成结果':data.error||'生图收藏操作失败';
+    const error=new Error(message);error.status=response.status;throw error;
+  }
+  return data;
+}
+
+function renderGenerationFavorites(){
+  const grid=document.getElementById('generationFavorites'),empty=document.getElementById('generationFavoritesEmpty');
+  grid.querySelectorAll('[data-generation-favorite-card]').forEach(card=>card.remove());
+  empty.hidden=generationFavorites.length>0;
+  generationFavorites.forEach(item=>{
+    const card=document.createElement('article'),image=document.createElement('img'),body=document.createElement('div'),title=document.createElement('b'),meta=document.createElement('small'),prompt=document.createElement('p'),remove=document.createElement('button');
+    card.className='generation-favorite-card';card.dataset.generationFavoriteCard=item.id;card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label',`查看收藏的生成结果 ${item.title}`);
+    image.src=item.imageUrl;image.alt=item.title;body.className='generation-favorite-body';title.textContent=item.title;meta.textContent=`${item.model} · ${item.size} · ${item.quality}`;prompt.textContent=item.prompt;remove.type='button';remove.className='generation-favorite-remove';remove.textContent='取消收藏';remove.onclick=event=>{event.stopPropagation();deleteGenerationFavorite(item);};
+    body.append(title,meta,prompt);card.append(image,body,remove);card.onclick=()=>showGenerationFavorite(item);card.onkeydown=event=>{if(event.key==='Enter')showGenerationFavorite(item);};grid.append(card);
+  });
+  notifyGenerationFavoriteCount();
+}
+
+async function loadGenerationFavorites(){
+  try{const data=await generationApi();generationFavorites=data.items||[];renderGenerationFavorites();}
+  catch(error){if(error.status!==401)showToast('生图收藏加载失败',error.message);notifyGenerationFavoriteCount();}
+}
+
+function showGenerationFavorite(item){
+  const dialog=document.createElement('dialog'),header=document.createElement('header'),headingWrap=document.createElement('div'),eyebrow=document.createElement('span'),heading=document.createElement('h2'),close=document.createElement('button'),content=document.createElement('div'),visual=document.createElement('section'),image=document.createElement('img'),info=document.createElement('section'),facts=document.createElement('div'),promptBlock=document.createElement('section'),promptHead=document.createElement('div'),promptLabel=document.createElement('b'),copy=document.createElement('button'),prompt=document.createElement('pre'),actions=document.createElement('div'),remove=document.createElement('button');
+  dialog.className='pair-detail generation-favorite-detail';header.className='pair-detail-header';headingWrap.className='pair-title-wrap';eyebrow.className='pair-eyebrow';eyebrow.textContent='GENERATED FAVORITE';heading.textContent=item.title;headingWrap.append(eyebrow,heading);close.type='button';close.className='pair-close';close.textContent='×';close.setAttribute('aria-label','关闭详情');close.onclick=()=>dialog.close();header.append(headingWrap,close);
+  content.className='pair-detail-content';visual.className='pair-visual';image.src=item.imageUrl;image.alt=item.title;visual.append(image);info.className='pair-information';facts.className='pair-facts';for(const [label,value] of [['模型',item.model],['画面比例',item.size],['质量',item.quality]]){const box=document.createElement('div'),small=document.createElement('small'),b=document.createElement('b');small.textContent=label;b.textContent=value;box.append(small,b);facts.append(box);}
+  promptBlock.className='pair-prompt-block';promptHead.className='pair-prompt-head';promptLabel.textContent='生成 Prompt';copy.type='button';copy.className='text-btn';copy.textContent='复制 Prompt';copy.onclick=async()=>{try{await navigator.clipboard.writeText(item.prompt);showToast('已复制 Prompt');}catch{showToast('请手动复制');}};promptHead.append(promptLabel,copy);prompt.textContent=item.prompt;promptBlock.append(promptHead,prompt);
+  actions.className='detail-controls';remove.type='button';remove.className='secondary-btn danger-btn';remove.textContent='取消收藏';remove.onclick=()=>deleteGenerationFavorite(item,dialog);actions.append(remove);info.append(facts,promptBlock,actions);content.append(visual,info);dialog.append(header,content);dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();
+}
+
+async function deleteGenerationFavorite(item,dialog){
+  try{
+    await generationApi(`/${encodeURIComponent(item.id)}`,{method:'DELETE'});
+    generationFavorites=generationFavorites.filter(saved=>saved.id!==item.id);renderGenerationFavorites();
+    document.querySelectorAll(`[data-generation-action="like"][data-favorite-id="${CSS.escape(item.id)}"]`).forEach(button=>{button.classList.remove('liked');button.textContent='♡';delete button.dataset.favoriteId;});
+    dialog?.close();showToast('已取消收藏','生成图片与对应参数已从工作台移除');
+  }catch(error){showToast('取消收藏失败',error.message);}
+}
+
+async function saveGeneratedFavorite(button,card){
+  const image=card.querySelector('.generated-output');
+  if(!image)return showToast('还没有可收藏的图片','请先生成新方案');
+  const config=getConnection(),prompt=document.getElementById('labPrompt').value.trim(),size=document.getElementById('aspectRatio').value,quality=document.getElementById('imageQuality').value;
+  button.disabled=true;
+  try{
+    const imageResponse=await fetch(image.src);if(!imageResponse.ok)throw new Error('无法读取生成图片');
+    const blob=await imageResponse.blob(),form=new FormData(),variant=[...document.querySelectorAll('.generation-card')].indexOf(card)+1;
+    form.append('image',new File([blob],`generation-${variant}.${blob.type==='image/webp'?'webp':blob.type==='image/jpeg'?'jpg':'png'}`,{type:blob.type||'image/png'}));
+    form.append('title',`生成方案 ${String.fromCharCode(64+variant)}`);form.append('prompt',prompt);form.append('model',config.imageModel);form.append('provider',config.name||'OpenAI 兼容服务');form.append('size',size);form.append('quality',quality);
+    const data=await generationApi('',{method:'POST',body:form});generationFavorites.unshift(data.item);button.dataset.favoriteId=data.item.id;button.classList.add('liked');button.textContent='♥';renderGenerationFavorites();showToast('已收藏到工作台','图片、Prompt、模型和生成参数均已保存');
+  }catch(error){showToast('收藏失败',error.message||'请稍后重试');}
+  finally{button.disabled=false;}
+}
+
+loadGenerationFavorites();
+
 document.getElementById('generateBtn').addEventListener('click', async event => {
   const button = event.currentTarget;
   const cards = [...document.querySelectorAll('.generation-card')];
@@ -323,7 +392,7 @@ document.getElementById('generateBtn').addEventListener('click', async event => 
   try{
     const data=await modelRequest('/images/generations',{method:'POST',body:JSON.stringify({model:config.imageModel,prompt,n:2,response_format:'b64_json',size:document.getElementById('aspectRatio').value,quality:document.getElementById('imageQuality').value})});
     const outputs=data?.data||[];if(!outputs.length)throw new Error('模型没有返回图片');
-    cards.forEach((card,index)=>{const output=outputs[index]||outputs[0],art=card.querySelector('.generated-art'),img=document.createElement('img');img.className='generated-output';img.alt=`生成方案 ${index+1}`;img.src=output.b64_json?`data:image/png;base64,${output.b64_json}`:output.url;if(!img.src)throw new Error('图片响应格式无法识别');art.replaceChildren(img);card.querySelector('.generation-meta span').textContent=`${config.imageModel} · 刚刚`;});
+    cards.forEach((card,index)=>{const output=outputs[index]||outputs[0],art=card.querySelector('.generated-art'),img=document.createElement('img'),favorite=card.querySelector('[data-generation-action="like"]');img.className='generated-output';img.alt=`生成方案 ${index+1}`;img.src=output.b64_json?`data:image/png;base64,${output.b64_json}`:output.url;if(!img.src)throw new Error('图片响应格式无法识别');art.replaceChildren(img);card.querySelector('.generation-meta span').textContent=`${config.imageModel} · 刚刚`;favorite.classList.remove('liked');favorite.textContent='♡';delete favorite.dataset.favoriteId;});
     document.getElementById('generationCount').textContent=`本次生成 ${outputs.length} 个方案`;
     showToast(`${outputs.length} 个方案生成完成`, config.imageModel);
   }catch(error){showToast('生成失败',error instanceof Error?error.message:'请检查生图模型配置');}
@@ -340,10 +409,11 @@ document.querySelectorAll('[data-canvas-view]').forEach(button=>button.addEventL
   document.querySelector('.generation-grid').classList.toggle('comparison-mode',button.dataset.canvasView==='compare');
   showToast(button.dataset.canvasView==='compare'?'已切换为对比视图':'已切换为网格视图');
 }));
-document.querySelectorAll('[data-generation-action]').forEach(button=>button.addEventListener('click',()=>{
+document.querySelectorAll('[data-generation-action]').forEach(button=>button.addEventListener('click',async()=>{
   const card=button.closest('.generation-card');
   if(button.dataset.generationAction==='like'){
-    const liked=button.classList.toggle('liked');button.textContent=liked?'♥':'♡';showToast(liked?'已收藏方案':'已取消收藏');return;
+    if(button.dataset.favoriteId){const item=generationFavorites.find(saved=>saved.id===button.dataset.favoriteId);if(item)await deleteGenerationFavorite(item);return;}
+    await saveGeneratedFavorite(button,card);return;
   }
   const image=card.querySelector('.generated-output');
   if(!image)return showToast('还没有可下载的图片','请先生成新方案');

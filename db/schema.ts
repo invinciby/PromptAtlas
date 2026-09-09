@@ -32,3 +32,20 @@ export const promptFavorites = sqliteTable('prompt_favorites', {
   index('idx_prompt_favorites_user_created_at').on(table.userId, table.createdAt),
   index('idx_prompt_favorites_pair_id').on(table.pairId)
 ]);
+
+export const generationFavorites = sqliteTable('generation_favorites', {
+  id: text('id').primaryKey(),
+  ownerId: text('owner_id').notNull(),
+  title: text('title').notNull(),
+  prompt: text('prompt').notNull(),
+  model: text('model').notNull(),
+  provider: text('provider').notNull().default(''),
+  size: text('size').notNull(),
+  quality: text('quality').notNull(),
+  imageKey: text('image_key').notNull(),
+  imageType: text('image_type').notNull(),
+  imageSize: integer('image_size').notNull(),
+  createdAt: integer('created_at').notNull()
+}, (table) => [
+  index('idx_generation_favorites_owner_created_at').on(table.ownerId, table.createdAt)
+]);
