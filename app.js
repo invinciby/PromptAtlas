@@ -178,17 +178,97 @@ document.getElementById('lockTermBtn').addEventListener('click',()=>{
   actions.append(cancel,confirm);dialog.append(heading,description,label,input,actions);dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();input.focus();
 });
 
+function parseOptimizerInput(value){
+  const lockedTerms=[];
+  const prompt=value.split(/\r?\n/).filter(line=>{
+    const match=line.trim().match(/^必须保留术语[：:]\s*(.+)$/);
+    if(!match)return true;
+    lockedTerms.push(match[1].trim());
+    return false;
+  }).join('\n').trim();
+  return {prompt,lockedTerms:[...new Set(lockedTerms)]};
+}
+
+function optimizerSystemPrompt(mode,targetModel,lockedTerms){
+  return `你是一名顶尖科研学术绘图 Prompt 架构师。你的任务是将用户提供的原始绘图需求，重构并扩写为一条专业、结构严密、可直接用于学术插图生成的英文生图 Prompt。
+
+【核心原则】
+
+1. 严禁改动论文的科学事实、因果推导关系与核心拓扑逻辑。
+2. 绝对锁定词：若下方提供了【锁定术语】，必须在英文 Prompt 中完整保留原始字面形式（保留英文专有名词、大小写或特定符号），严禁篡改或模糊意译。
+3. 纯净输出：仅输出一条扩写后的完整英文生图 Prompt，不要任何前言、解释、代码块标记或后记。
+
+---
+
+【当前任务配置】
+
+- 目标优化风格：${mode}
+- 目标生图模型：${targetModel}
+- 必须严格保留的术语：${lockedTerms.length?lockedTerms.join('；'):'无'}
+
+---
+
+【执行规范 1：优化方式专属规则（必须且仅执行所选模式的规则）】
+
+- 若为 [科研严谨]：
+
+  - 视觉重心：聚焦算法/系统流程（Pipeline）、状态转移、逻辑拓扑与输入输出闭环。
+  - 画面风格：严谨扁平矢量风（Flat Vector）、IEEE/ICLR 经典系统架构图样式、清晰的圆角卡片、精确的模块分栏（Left-to-Right 或 Three-Column）。
+  - 元素约束：杜绝任何玄学光晕、无关具象装饰；每个箭头必须有明确的逻辑流向与控制流/数据流区分；色彩仅用于区分逻辑分支。
+
+- 若为 [期刊美学]：
+
+  - 视觉重心：平衡信息密度与视觉优雅感，达到 Nature/Science/Cell 正文主图或封面水准。
+  - 画面风格：学术高级莫兰迪/冷静科技调色盘（冷灰底 + 科技蓝 + 鼠尾草绿/琥珀点缀）；微渐变、微质感（柔和投影、微磨砂亚克力卡片质感）。
+  - 元素约束：极佳的留白与呼吸感，注重对齐与视觉黄金分割，避免杂乱与拥挤。
+
+- 若为 [答辩展示]：
+
+  - 视觉重心：面向幻灯片（Slide 16:9）远视距展示，放大“核心贡献（Hero Element）”与“前后效果对比”。
+  - 画面风格：大色块、高对比度、清晰层级；弱化边缘次要参数，高亮主干路径；主要文字标签字体加粗、极度醒目。
+  - 元素约束：减少微小繁复的微型图表，确保在 PPT 投影或屏幕分享时 3 秒内能看懂核心结论。
+
+- 若为 [创意扩展]：
+
+  - 视觉重心：面向期刊封面（TOC/Cover Art）或概念隐喻，将抽象算法具象化为物理/空间场景。
+  - 画面风格：高精 3D 渲染（Octane/Cinema4D 质感）、概念艺术光影（微发光光纤、认知棱镜、多维空间穿梭、流体信息网络）。
+  - 元素约束：保持概念与论文核心机制（如“信念过滤”、“信用分配”）的一对一隐喻映射，具象但不失学术厚重感。
+
+---
+
+【执行规范 2：目标生图模型差异化适配（必须根据所选模型调整描述语法）】
+
+- 若为 [GPT Image (DALL-E 3 / GPT-4o)]：
+
+  - 提示词组织：使用强逻辑的“结构化描述段落”，按照 [Overview/Layout] -> [Components Left to Right] -> [Connections/Arrows] -> [Style & Lighting] 顺序书写。
+  - 文字渲染策略：DALL-E 3 会严格渲染引号内的单词。需要绘制的图表标签必须少而精，严格用双引号括起（例如：a card labelled "Belief: $b_t$"），并显式约束 "no typos, no gibberish text elsewhere"。
+  - 风格锁定：必须声明 "2D flat clean vector graphic, academic infographic, scientific diagram, white clean background, no realistic 3D clutter"。
+
+- 若为 [Gemini Image (Imagen 3 / Gemini Native)]：
+
+  - 提示词组织：Gemini 对空间布局（Spatial layout）、材质反光、光影质感与自然语言渲染更敏感。采用流畅连贯的细节场景长句。
+  - 文字渲染策略：直接在句中定义文字标识（例如：featuring clear text that reads "Think" and "Action" on smooth matte rectangular tags）。
+  - 视觉约束：强调空间景深与表面物理属性（如 "orthographic projection, crisp edges, subtle ambient occlusion shadows, ultra-clean studio lighting on plain light-gray background"）。
+
+---
+
+请根据用户在后方发送的原始输入与锁定术语，直接输出优化完成的完整英文生图 Prompt：`;
+}
+
 document.getElementById('optimizeBtn').addEventListener('click', async event => {
   const button = event.currentTarget;
   const original = button.textContent;
   const mode = document.querySelector('.mode-card.active').dataset.mode;
   const model = document.getElementById('optimizerModel').value;
+  const targetModelSelection=document.getElementById('targetImageModel').value;
+  const targetModel=targetModelSelection==='GPT Image'?'GPT Image (DALL-E 3 / GPT-4o)':targetModelSelection==='Gemini Image'?'Gemini Image (Imagen 3 / Gemini Native)':targetModelSelection;
+  const optimizerInput=parseOptimizerInput(rawPrompt.value);
   const config=getConnection();
   if(!config?.apiKey){modelDialog.showModal();return showToast('请先连接模型','填写 Base URL、API Key 和优化模型名称');}
-  if(!rawPrompt.value.trim())return showToast('请先输入 Prompt','描述你希望生成的图片');
+  if(!optimizerInput.prompt)return showToast('请先输入 Prompt','描述你希望生成的图片');
   button.disabled = true;button.textContent = '◌ 正在调用优化模型…';document.getElementById('optimizedPrompt').style.opacity = '.35';
   try {
-    const data=await modelRequest('/chat/completions',{method:'POST',body:JSON.stringify({model:config.textModel,messages:[{role:'system',content:`你是一名科研图像 Prompt 编辑器。以“${mode}”为目标，在不改变事实、术语和因果关系的前提下，补全主体、构图、视觉层级、配色、文字可读性与科学约束。只输出可直接用于生图的完整 Prompt，不要解释。`},{role:'user',content:rawPrompt.value.trim()}]})});
+    const data=await modelRequest('/chat/completions',{method:'POST',body:JSON.stringify({model:config.textModel,messages:[{role:'system',content:optimizerSystemPrompt(mode,targetModel,optimizerInput.lockedTerms)},{role:'user',content:optimizerInput.prompt}]})});
     const content=data?.choices?.[0]?.message?.content;
     if(!content)throw new Error('模型没有返回可用的 Prompt');
     renderOptimizedPrompt(typeof content==='string'?content:JSON.stringify(content));
