@@ -29,6 +29,13 @@
       "when": 1788945793139,
       "tag": "0003_nostalgic_mimic",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1788955202336,
+      "tag": "0004_material_barracuda",
+      "breakpoints": true
     }
   ]
 }

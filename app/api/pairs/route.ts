@@ -18,7 +18,7 @@ export async function GET(request: Request) {
     // existing rows belong to the first (owner) account that opens the update.
     await getDatabase().prepare("UPDATE prompt_pairs SET owner_id = ? WHERE owner_id = ''").bind(user.id).run();
     const result = await getDatabase().prepare(`
-      SELECT pp.id, pp.owner_id, pp.title, pp.prompt, pp.category, pp.model, pp.visibility, pp.frame,
+      SELECT pp.id, pp.owner_id, pp.title, pp.prompt, pp.category, pp.content_type, pp.source, pp.model, pp.visibility, pp.frame,
         pp.colors, pp.image_name, pp.image_type, pp.image_size, pp.created_at,
         CASE WHEN pf.pair_id IS NULL THEN 0 ELSE 1 END AS is_favorite
       FROM prompt_pairs pp
@@ -31,6 +31,8 @@ export async function GET(request: Request) {
       title: row.title,
       prompt: row.prompt,
       category: row.category,
+      contentType: row.content_type,
+      source: row.source,
       model: row.model,
       visibility: row.visibility,
       ownedByCurrentUser: row.owner_id === user.id,
@@ -59,19 +61,22 @@ export async function POST(request: Request) {
     const title = String(form.get('title') || '').trim();
     const prompt = String(form.get('prompt') || '').trim();
     const category = String(form.get('category') || '').trim();
+    const contentType = String(form.get('contentType') || 'prompt_pair');
+    const source = String(form.get('source') || '').trim();
     const model = String(form.get('model') || '').trim().slice(0, 120);
     const visibility = String(form.get('visibility') || 'private');
     const frame = String(form.get('frame') || '').trim();
     let colors: unknown;
     try { colors = JSON.parse(String(form.get('colors') || '[]')); } catch { colors = null; }
 
-    if (!(image instanceof File) || !title || !prompt || !frame || !allowedCategories.has(category) || !['private', 'public'].includes(visibility)) {
-      return json({ error: '图片、标题、Prompt、分类和框架均为必填项' }, 400);
+    if (!(image instanceof File) || !title || !frame || !allowedCategories.has(category) || !['prompt_pair', 'reference'].includes(contentType) || !['private', 'public'].includes(visibility)) {
+      return json({ error: '图片、标题、分类和框架均为必填项' }, 400);
     }
+    if (contentType === 'prompt_pair' && !prompt) return json({ error: 'Prompt—图片对需要填写生成 Prompt' }, 400);
     if (!allowedTypes.has(image.type) || image.size > 20 * 1024 * 1024) {
       return json({ error: '图片必须为不超过 20MB 的 PNG、JPG 或 WEBP' }, 400);
     }
-    if (title.length > 160 || prompt.length > 5000 || !Array.isArray(colors) || colors.length > 12 || !colors.every(c => /^#[0-9a-f]{6}$/i.test(String(c)))) {
+    if (title.length > 160 || prompt.length > 5000 || source.length > 800 || !Array.isArray(colors) || colors.length > 12 || !colors.every(c => /^#[0-9a-f]{6}$/i.test(String(c)))) {
       return json({ error: '内容格式不正确' }, 400);
     }
 
@@ -85,10 +90,10 @@ export async function POST(request: Request) {
     const createdAt = Date.now();
     await getDatabase().prepare(`
       INSERT INTO prompt_pairs
-      (id, owner_id, title, prompt, category, model, visibility, frame, colors, image_key, image_name, image_type, image_size, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).bind(id, user.id, title, prompt, category, model || null, visibility, frame.slice(0, 120), JSON.stringify(colors), uploadedKey, image.name.slice(0, 200), image.type, image.size, createdAt).run();
-    return json({ item: { id, title, prompt, category, model, visibility, ownedByCurrentUser: true, favorite: false, frame, colors, createdAt, imageUrl: `/api/images/${id}` } }, 201);
+      (id, owner_id, title, prompt, category, content_type, source, model, visibility, frame, colors, image_key, image_name, image_type, image_size, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).bind(id, user.id, title, prompt, category, contentType, source.slice(0, 800), model || null, visibility, frame.slice(0, 120), JSON.stringify(colors), uploadedKey, image.name.slice(0, 200), image.type, image.size, createdAt).run();
+    return json({ item: { id, title, prompt, category, contentType, source, model, visibility, ownedByCurrentUser: true, favorite: false, frame, colors, createdAt, imageUrl: `/api/images/${id}` } }, 201);
   } catch (error) {
     if (uploadedKey) await getFiles().delete(uploadedKey).catch(() => undefined);
     console.error('create pair failed', error);

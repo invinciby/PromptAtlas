@@ -133,6 +133,7 @@
 
       <div class="upload-layout">
         <div class="upload-form panel">
+          <div class="content-type-field"><span class="field-label" id="contentTypeLabel">收藏类型</span><div class="content-type-choice" role="group" aria-labelledby="contentTypeLabel"><button type="button" class="active" data-content-type="prompt_pair"><b>Prompt—图片对</b><small>保存图片及生成它的 Prompt</small></button><button type="button" data-content-type="reference"><b>论文参考图</b><small>没有 Prompt 也可以收藏</small></button></div></div>
           <div class="panel-head upload-section-head"><div><span class="step">01</span><b>图片</b><em>必填</em></div><small>PNG、JPG、WEBP · 最大 20MB</small></div>
           <label class="drop-zone" id="dropZone">
             <input type="file" id="imageUpload" name="image" accept="image/png,image/jpeg,image/webp" hidden />
@@ -148,14 +149,15 @@
             </div>
           </label>
 
-          <div class="panel-head upload-section-head second"><div><span class="step">02</span><b>Prompt</b><em>必填</em></div><button class="text-btn" id="pastePrompt" type="button">从剪贴板粘贴</button></div>
-          <label class="sr-only" for="uploadPrompt">图片生成 Prompt</label><textarea class="upload-prompt" id="uploadPrompt" name="prompt" placeholder="粘贴生成这张图片时使用的 Prompt。可以是中文或英文，无需重新整理。"></textarea>
-          <div class="prompt-foot"><span>原始 Prompt 将完整保存</span><span id="uploadCharCount">0 / 5000</span></div>
+          <div class="panel-head upload-section-head second"><div><span class="step">02</span><b id="uploadPromptHeading">Prompt</b><em id="uploadPromptRequired">必填</em></div><button class="text-btn" id="pastePrompt" type="button">从剪贴板粘贴</button></div>
+          <label class="sr-only" for="uploadPrompt" id="uploadPromptLabel">图片生成 Prompt</label><textarea class="upload-prompt" id="uploadPrompt" name="prompt" placeholder="粘贴生成这张图片时使用的 Prompt。可以是中文或英文，无需重新整理。"></textarea>
+          <div class="prompt-foot"><span id="uploadPromptHint">原始 Prompt 将完整保存</span><span id="uploadCharCount">0 / 5000</span></div>
 
           <div class="form-row">
             <label><span>标题 <em>必填</em></span><input id="pairTitle" name="title" placeholder="给这组内容起一个容易找到的名字" /></label>
             <label><span>生成模型 <small>可选</small></span><input id="pairModel" name="model" placeholder="例如 GPT Image、Gemini Image" /></label>
           </div>
+          <label class="source-field"><span>来源论文 / DOI / 链接 <small>可选</small></span><input id="pairSource" name="source" maxlength="800" placeholder="例如论文标题、10.xxxx/doi，或原文链接" /></label>
           <div class="field category-field"><span class="field-label" id="categoryLabel">所属分类 <em>必填</em></span>
             <div class="category-choice" role="group" aria-labelledby="categoryLabel">
               <button type="button" class="active" data-pair-category="科研论文绘图"><i class="dot cyan"></i>科研论文绘图</button>

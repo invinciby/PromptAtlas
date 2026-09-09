@@ -6,6 +6,8 @@ export const promptPairs = sqliteTable('prompt_pairs', {
   title: text('title').notNull(),
   prompt: text('prompt').notNull(),
   category: text('category').notNull(),
+  contentType: text('content_type', { enum: ['prompt_pair', 'reference'] }).notNull().default('prompt_pair'),
+  source: text('source').notNull().default(''),
   model: text('model'),
   visibility: text('visibility', { enum: ['private', 'public'] }).notNull().default('private'),
   frame: text('frame').notNull(),
