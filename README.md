@@ -1,119 +1,194 @@
 <div align="center">
 
-# 🧭 PromptAtlas
+<img src="docs/assets/promptatlas-shrimp-logo.png" alt="PromptAtlas shrimp logo" width="148" />
 
-### Turn great scientific figure prompts into a reusable visual knowledge base.
+# PromptAtlas
 
-**Collect · Analyze · Refine · Generate · Reuse**
+### The visual intelligence workspace for scientific creation
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Open_PromptAtlas-0D8B76?style=for-the-badge&logo=googlechrome&logoColor=white)](https://promptatlas-lab.vinciby.chatgpt.site/)
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-6E5CC2?style=for-the-badge)](LICENSE)
-[![Node.js](https://img.shields.io/badge/Node.js-22.13%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](package.json)
+Turn scattered prompts, reference figures, and model experiments into a searchable system your next figure can build on.
+
+**Capture visual knowledge · Engineer better prompts · Create with any model**
+
+[![Launch PromptAtlas](https://img.shields.io/badge/LAUNCH_PROMPTATLAS-0D8B76?style=for-the-badge&logo=googlechrome&logoColor=white)](https://promptatlas-lab.vinciby.chatgpt.site/)
+[![GitHub](https://img.shields.io/badge/GITHUB-PromptAtlas-10282D?style=for-the-badge&logo=github&logoColor=white)](https://github.com/invinciby/PromptAtlas)
+
+[![License](https://img.shields.io/badge/License-AGPL--3.0-6E5CC2)](LICENSE)
+[![Runtime](https://img.shields.io/badge/Edge-Cloudflare_Workers-F38020?logo=cloudflare&logoColor=white)](package.json)
+[![Storage](https://img.shields.io/badge/Storage-D1_%2B_R2-0D8B76)](db)
+[![Models](https://img.shields.io/badge/Models-GPT_%7C_Gemini_%7C_Claude-10282D)](#bring-your-own-ai-stack)
 
 **English** · [简体中文](README.zh-CN.md)
 
 </div>
 
----
+<br />
 
 <div align="center">
   <a href="https://promptatlas-lab.vinciby.chatgpt.site/">
-    <img src="docs/assets/promptatlas-overview.png" alt="PromptAtlas visual knowledge lab — inspiration gallery and scientific prompt workspace" width="100%" />
+    <img src="docs/assets/marketing/product-hero.png" alt="PromptAtlas scientific visual intelligence product introduction" width="100%" />
   </a>
   <br />
-  <sub>The PromptAtlas inspiration gallery — click the image to open the live application.</sub>
+  <sub>PromptAtlas — scientific visual intelligence, from inspiration to reusable knowledge.</sub>
 </div>
 
 <br />
 
-## Why PromptAtlas?
+## Scientific figures deserve a system of record
 
-In scientific illustration, a strong prompt is more than a description—it is a compact specification of scientific facts, topology, information hierarchy, visual language, and rendering constraints.
+AI image workflows produce valuable knowledge: the prompt that finally worked, the model that interpreted it correctly, the palette that made the hierarchy readable, and the layout that expressed the science without distortion. Today, most of that knowledge disappears across chat histories, local folders, screenshots, and disconnected tools.
 
-PromptAtlas keeps the **prompt and its resulting image together**, so valuable generation experience does not disappear into chat history. It also supports paper figures without prompts, extracts reusable color palettes and layout structures, and provides a complete workflow from inspiration to generation.
+**PromptAtlas turns every useful visual experiment into a reusable research asset.** It keeps the image, prompt, model, parameters, color language, and structural framework connected—so researchers can move from inspiration to a new generation without starting from zero.
 
-> Built for researchers, graduate students, scientific communicators, and anyone who repeatedly creates publication figures, experimental visualizations, proposal slides, or educational story graphics.
+<table>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="docs/assets/product/discover.jpg" alt="PromptAtlas visual knowledge lab and inspiration gallery" width="100%" />
+      <br/><b>Atlas Library</b><br/><sub>Explore scientific visual references and reusable prompt–image knowledge.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><h3>Visual Memory</h3>Preserve prompt–image pairs and promptless paper references as structured, searchable records.</td>
+    <td width="33%" valign="top"><h3>Prompt Intelligence</h3>Transform rough scientific ideas into model-aware prompts while protecting facts, terminology, and topology.</td>
+    <td width="33%" valign="top"><h3>Model Orchestration</h3>Connect your preferred provider, generate candidates, and save the full creation context with every favorite.</td>
+  </tr>
+</table>
 
-## ✨ Highlights
+## One workspace. Five connected product surfaces.
 
-| Capability | What it does |
-| --- | --- |
-| 🧬 **Prompt–image library** | Stores the image, original prompt, model, category, color palette, and layout structure as one reusable record. |
-| 📚 **Paper figure collection** | Saves inspiring figures from papers even when no prompt is available, with optional paper title, DOI, or source URL. |
-| 🎨 **Automatic visual analysis** | Extracts the dominant color palette and infers the overall figure structure directly in the browser. |
-| 🧠 **Scientific prompt optimizer** | Rewrites rough ideas into rigorous image prompts while protecting scientific facts, causal logic, and locked terminology. |
-| 🌐 **Chinese / English control** | Controls both the optimized prompt language and the language used for labels inside the generated figure. |
-| 🔌 **Bring your own model** | Connects to OpenAI-compatible endpoints through a configurable Base URL, API key, text model, and image model. |
-| 🧪 **Image generation lab** | Generates multiple candidates and preserves the prompt, model, aspect ratio, and quality settings with each favorite. |
-| 🤝 **Private or shared resources** | Keeps records private or publishes them to other authenticated users for reuse and personal collection. |
+| Product surface | Role in the workflow | What remains connected |
+| --- | --- | --- |
+| **Atlas Library** | Discover private and community visual references by scientific scenario. | Image, prompt, author, category, visibility |
+| **Visual DNA** | Read the reusable design language of an uploaded figure. | Dominant palette and structural framework |
+| **Prompt Studio** | Re-architect an idea for scientific rigor, journal aesthetics, presentation, or creative exploration. | Source idea, locked terms, output language, target model |
+| **Image Lab** | Run prompt-driven image experiments through a user-configured endpoint. | Prompt, model, aspect ratio, quality, generated result |
+| **Personal Workspace** | Revisit uploads, collected references, and generated favorites. | Ownership, provenance, generation context, privacy state |
 
-## Four scientific creation tracks
+## See the product in action
 
-PromptAtlas organizes visual knowledge around four recurring research workflows:
+<table>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="docs/assets/product/prompt-optimizer.jpg" alt="PromptAtlas scientific Prompt optimizer with intent, target model, language and structured optimization result" width="100%" />
+      <br/><b>Prompt Studio</b><br/><sub>Turn a rough scientific idea into a structured, model-aware generation prompt.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/assets/product/upload-analysis.jpg" alt="PromptAtlas upload and visual analysis workspace" width="100%" />
+      <br/><b>Visual Intake</b><br/><sub>Capture prompt–image pairs or promptless paper references, then extract palette and structure.</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/assets/product/image-lab.jpg" alt="PromptAtlas multi-model image generation lab" width="100%" />
+      <br/><b>Image Lab</b><br/><sub>Generate candidates with your own model connection and keep every experimental parameter.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="docs/assets/product/workspace.jpg" alt="PromptAtlas personal workspace for uploads, references and generated favorites" width="100%" />
+      <br/><b>Personal Workspace</b><br/><sub>Bring uploads, references, optimized prompts, and generated favorites into one owned library.</sub>
+    </td>
+  </tr>
+</table>
 
-1. **Scientific paper figures** — mechanisms, frameworks, algorithms, workflows, and conceptual diagrams.
-2. **Experimental result figures** — comparisons, trends, heatmaps, ablations, and result summaries.
-3. **Defense & grant figures** — contribution overviews, technical roadmaps, milestones, and proposal narratives.
-4. **Knowledge story graphics** — visual explanations, learning journeys, and science communication.
+## The closed-loop visual workflow
 
-The taxonomy is intentionally extensible, so additional figure types can be added without changing the core prompt–image model.
+<div align="center">
+  <img src="docs/assets/marketing/visual-workflow.png" alt="PromptAtlas workflow from collecting visual inspiration through analysis and prompt optimization to image generation" width="100%" />
+</div>
 
-## How it works
+The loop supports two equally important entry points:
 
-```mermaid
-flowchart LR
-    A[Collect an image] --> B{Prompt available?}
-    B -->|Yes| C[Save prompt–image pair]
-    B -->|No| D[Save paper reference figure]
-    C --> E[Extract palette & layout]
-    D --> E
-    E --> F[Browse, search & share]
-    F --> G[Optimize prompt]
-    G --> H[Generate candidates]
-    H --> I[Favorite image + prompt + model + parameters]
-    I --> F
-```
+- **You already have a prompt:** preserve the exact prompt–image relationship and make it reusable.
+- **You only have a great paper figure:** collect it as a visual reference now and add prompt knowledge later.
 
-## Prompt optimization
+## Designed around real research communication
 
-The optimizer combines three explicit controls instead of guessing user intent:
+<table>
+  <tr>
+    <td width="25%" valign="top"><b>Paper Figures</b><br/><sub>Mechanisms, algorithms, architectures, workflows, conceptual diagrams</sub></td>
+    <td width="25%" valign="top"><b>Experimental Results</b><br/><sub>Comparisons, trends, heatmaps, ablations, result narratives</sub></td>
+    <td width="25%" valign="top"><b>Defense & Grants</b><br/><sub>Contributions, roadmaps, milestones, proposal storytelling</sub></td>
+    <td width="25%" valign="top"><b>Knowledge Stories</b><br/><sub>Explanatory graphics, learning paths, science communication</sub></td>
+  </tr>
+</table>
 
-- **Optimization mode:** Scientific Rigor, Journal Aesthetics, Defense Presentation, or Creative Expansion.
-- **Target image model:** GPT Image, Gemini Image, or another OpenAI-compatible model.
-- **Figure text language:** English or Chinese.
+The taxonomy is extensible. New visual categories can be introduced without changing the core prompt–image data model.
 
-Locked terms retain their exact spelling, capitalization, and symbols. The optimizer is instructed to preserve scientific facts, causal relationships, and topology, and to return only one production-ready prompt.
+## A prompt optimizer built for scientific constraints
 
-## Your models, your keys
+PromptAtlas does not treat optimization as generic copywriting. Its optimizer explicitly combines:
 
-PromptAtlas supports configurable OpenAI-compatible services, including official APIs and trusted relay providers.
+- **Intent mode** — Scientific Rigor, Journal Aesthetics, Defense Presentation, or Creative Expansion.
+- **Target renderer** — GPT Image, Gemini Image, or another OpenAI-compatible image model.
+- **Figure language** — generate English or Chinese labels and visual text intentionally.
+- **Locked terminology** — retain exact spelling, capitalization, symbols, and domain-specific terms.
+
+The optimization contract protects scientific facts, causal relationships, and the core topology of the requested figure while adapting layout, visual grammar, and rendering instructions to the selected model.
+
+## Bring your own AI stack
+
+<div align="center">
+  <img src="docs/assets/marketing/model-ecosystem.png" alt="PromptAtlas connects GPT, Gemini and Claude with owned prompt and image memory" width="100%" />
+</div>
+
+PromptAtlas separates the product workflow from the model provider. Users can connect an official API or a trusted OpenAI-compatible relay using their own configuration.
 
 ```text
-Base URL  →  https://your-provider.example/v1
-API Key   →  stored only in the current browser
-Text model → GPT / Gemini / Claude-compatible model
-Image model → GPT Image / Gemini Image / compatible image model
+Optimization layer   GPT · Gemini · Claude · compatible text models
+Generation layer     GPT Image · Gemini Image · compatible image models
+Connection           Base URL · API Key · explicit model names
+Credential storage   Current browser only
 ```
 
-The API key is stored in browser local storage and is forwarded temporarily through the application proxy for model requests. It is not written to the PromptAtlas cloud database.
+Model credentials are stored in browser local storage and forwarded transiently through the application proxy. They are not written to the PromptAtlas cloud database.
 
-## Tech stack
+## Platform architecture
 
-- **Frontend:** React 19, TypeScript, HTML/CSS, Vinext and Vite
-- **Runtime:** Cloudflare Workers-compatible edge runtime
-- **Database:** Cloudflare D1 with Drizzle ORM and generated migrations
-- **Image storage:** Cloudflare R2
-- **Authentication:** account-aware sign-in provided by the hosting environment
-- **Model access:** configurable OpenAI-compatible API proxy
+```mermaid
+flowchart TB
+    U[Researcher] --> W[PromptAtlas Web Workspace]
+    W --> P[Prompt Intelligence Layer]
+    W --> V[Visual Analysis Layer]
+    W --> L[Atlas Library & Workspace]
+    P --> G[OpenAI-compatible Model Gateway]
+    G --> M1[GPT]
+    G --> M2[Gemini]
+    G --> M3[Claude / Relay]
+    L --> D[(Cloudflare D1<br/>Structured Metadata)]
+    L --> R[(Cloudflare R2<br/>Image Assets)]
+    V --> L
+```
 
-## Quick start
+| Layer | Technology |
+| --- | --- |
+| Product interface | React 19, TypeScript, Vinext, Vite |
+| Edge application | Cloudflare Workers-compatible runtime |
+| Structured data | Cloudflare D1 + Drizzle ORM |
+| Image assets | Cloudflare R2 |
+| Identity | Hosting-provided account-aware authentication |
+| Model access | Configurable OpenAI-compatible proxy |
 
-### Requirements
+## Privacy is part of the content model
 
-- Node.js `22.13+`
-- pnpm
+- Every uploaded prompt–image record can be **private** or **public**.
+- Private records are visible only to their owner.
+- Public records can be explored and collected by authenticated users.
+- Generated favorites stay in the owner's workspace with their creation context.
+- API keys remain in the current browser and are never persisted in D1.
+- Image objects and structured metadata are stored separately.
 
-### Run locally
+## Product roadmap
+
+| Now | Next | Vision |
+| --- | --- | --- |
+| Prompt–image library | Richer structural analysis | Collaborative research collections |
+| Promptless paper references | Editable analysis vocabulary | Versioned prompt evolution |
+| Palette & framework extraction | Better cross-model comparison | Organization-level visual memory |
+| Scientific prompt optimization | Deeper search and filtering | Evidence-linked scientific figures |
+| Multi-model image lab | Reusable style and layout templates | End-to-end visual research copilot |
+
+## Start locally
 
 ```bash
 git clone https://github.com/invinciby/PromptAtlas.git
@@ -122,55 +197,50 @@ pnpm install
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000). Requires Node.js `22.13+` and pnpm.
 
-### Production build
+<details>
+<summary><b>Production build and database migrations</b></summary>
 
 ```bash
 pnpm build
-```
-
-Database schema changes are managed through generated Drizzle migrations:
-
-```bash
 pnpm db:generate
 ```
 
-## Project structure
+</details>
+
+<details>
+<summary><b>Repository map</b></summary>
 
 ```text
 PromptAtlas/
 ├── app/                    # Application shell, authentication, and API routes
-│   └── api/                # Prompt pairs, images, favorites, generations, model proxy
+│   └── api/                # Pairs, images, favorites, generations, model proxy
 ├── db/                     # D1 access and Drizzle schema
 ├── drizzle/                # Generated SQL migrations
 ├── public/prototype/       # Browser-facing interactive workspace
 ├── index.html              # Main product interface source
-├── app.js                  # Core navigation, optimizer, and generation workflows
-├── upload.js               # Upload, image analysis, library, and sharing workflows
-└── styles.css              # Main visual system
+├── app.js                  # Navigation, optimizer, and generation workflows
+├── upload.js               # Upload, analysis, library, and sharing workflows
+└── styles.css              # Product visual system
 ```
 
-## Data & privacy
+</details>
 
-- Private content is visible only to its owner.
-- Public content can be viewed and collected by authenticated users.
-- Generated-image favorites remain in the owner's workspace.
-- Model API keys stay in the current browser and are not persisted in D1.
-- Uploaded and generated images are stored separately from structured metadata.
+## Build with us
 
-## Contributing
+PromptAtlas is an open-source product in active development. Issues and pull requests are welcome—especially contributions that improve scientific-figure workflows, visual analysis, model compatibility, privacy, or reusable prompt knowledge.
 
-Issues and pull requests are welcome. When proposing a feature, describe the scientific-figure workflow it improves and keep the prompt–image relationship at the center of the design.
+Licensed under the [GNU Affero General Public License v3.0](LICENSE).
 
-## License
-
-PromptAtlas is licensed under the [GNU Affero General Public License v3.0](LICENSE).
+<br />
 
 <div align="center">
 
-**Build a visual memory for every prompt worth keeping.**
+### Every great figure leaves behind reusable intelligence.
 
-[Open the live app](https://promptatlas-lab.vinciby.chatgpt.site/) · [Read in Chinese](README.zh-CN.md)
+**PromptAtlas makes sure it is not lost.**
+
+[Launch PromptAtlas](https://promptatlas-lab.vinciby.chatgpt.site/) · [View the repository](https://github.com/invinciby/PromptAtlas) · [简体中文](README.zh-CN.md)
 
 </div>
