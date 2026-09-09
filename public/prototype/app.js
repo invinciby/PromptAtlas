@@ -189,14 +189,15 @@ function parseOptimizerInput(value){
   return {prompt,lockedTerms:[...new Set(lockedTerms)]};
 }
 
-function optimizerSystemPrompt(mode,targetModel,lockedTerms){
-  return `你是一名顶尖科研学术绘图 Prompt 架构师。你的任务是将用户提供的原始绘图需求，重构并扩写为一条专业、结构严密、可直接用于学术插图生成的英文生图 Prompt。
+function optimizerSystemPrompt(mode,targetModel,lockedTerms,outputLanguage){
+  return `你是一名顶尖科研学术绘图 Prompt 架构师。你的任务是将用户提供的原始绘图需求，重构并扩写为一条专业、结构严密、可直接用于学术插图生成的${outputLanguage}生图 Prompt。
 
 【核心原则】
 
 1. 严禁改动论文的科学事实、因果推导关系与核心拓扑逻辑。
-2. 绝对锁定词：若下方提供了【锁定术语】，必须在英文 Prompt 中完整保留原始字面形式（保留英文专有名词、大小写或特定符号），严禁篡改或模糊意译。
-3. 纯净输出：仅输出一条扩写后的完整英文生图 Prompt，不要任何前言、解释、代码块标记或后记。
+2. 绝对锁定词：若下方提供了【锁定术语】，必须在最终 Prompt 中完整保留原始字面形式（保留英文专有名词、大小写或特定符号），严禁篡改或模糊意译。
+3. 纯净输出：仅输出一条扩写后的完整${outputLanguage}生图 Prompt，不要任何前言、解释、代码块标记或后记。
+4. 语言一致性：最终 Prompt 使用${outputLanguage}书写；图片中需要渲染的标题、模块标签和注释也必须使用${outputLanguage}。锁定术语不受此规则影响，必须保持原样。
 
 ---
 
@@ -204,6 +205,7 @@ function optimizerSystemPrompt(mode,targetModel,lockedTerms){
 
 - 目标优化风格：${mode}
 - 目标生图模型：${targetModel}
+- 成图文字语言：${outputLanguage}
 - 必须严格保留的术语：${lockedTerms.length?lockedTerms.join('；'):'无'}
 
 ---
@@ -241,18 +243,18 @@ function optimizerSystemPrompt(mode,targetModel,lockedTerms){
 - 若为 [GPT Image (DALL-E 3 / GPT-4o)]：
 
   - 提示词组织：使用强逻辑的“结构化描述段落”，按照 [Overview/Layout] -> [Components Left to Right] -> [Connections/Arrows] -> [Style & Lighting] 顺序书写。
-  - 文字渲染策略：DALL-E 3 会严格渲染引号内的单词。需要绘制的图表标签必须少而精，严格用双引号括起（例如：a card labelled "Belief: $b_t$"），并显式约束 "no typos, no gibberish text elsewhere"。
+  - 文字渲染策略：DALL-E 3 会严格渲染引号内的单词。需要绘制的图表标签必须少而精，使用${outputLanguage}并严格用双引号括起（英文示例：a card labelled "Belief: $b_t$"），同时显式约束不得出现拼写错误或无意义文字。
   - 风格锁定：必须声明 "2D flat clean vector graphic, academic infographic, scientific diagram, white clean background, no realistic 3D clutter"。
 
 - 若为 [Gemini Image (Imagen 3 / Gemini Native)]：
 
   - 提示词组织：Gemini 对空间布局（Spatial layout）、材质反光、光影质感与自然语言渲染更敏感。采用流畅连贯的细节场景长句。
-  - 文字渲染策略：直接在句中定义文字标识（例如：featuring clear text that reads "Think" and "Action" on smooth matte rectangular tags）。
+  - 文字渲染策略：直接在句中定义使用${outputLanguage}的文字标识（英文示例：featuring clear text that reads "Think" and "Action" on smooth matte rectangular tags）。
   - 视觉约束：强调空间景深与表面物理属性（如 "orthographic projection, crisp edges, subtle ambient occlusion shadows, ultra-clean studio lighting on plain light-gray background"）。
 
 ---
 
-请根据用户在后方发送的原始输入与锁定术语，直接输出优化完成的完整英文生图 Prompt：`;
+请根据用户在后方发送的原始输入与锁定术语，直接输出优化完成的完整${outputLanguage}生图 Prompt：`;
 }
 
 document.getElementById('optimizeBtn').addEventListener('click', async event => {
@@ -262,13 +264,14 @@ document.getElementById('optimizeBtn').addEventListener('click', async event => 
   const model = document.getElementById('optimizerModel').value;
   const targetModelSelection=document.getElementById('targetImageModel').value;
   const targetModel=targetModelSelection==='GPT Image'?'GPT Image (DALL-E 3 / GPT-4o)':targetModelSelection==='Gemini Image'?'Gemini Image (Imagen 3 / Gemini Native)':targetModelSelection;
+  const outputLanguage=document.getElementById('imageTextLanguage').value;
   const optimizerInput=parseOptimizerInput(rawPrompt.value);
   const config=getConnection();
   if(!config?.apiKey){modelDialog.showModal();return showToast('请先连接模型','填写 Base URL、API Key 和优化模型名称');}
   if(!optimizerInput.prompt)return showToast('请先输入 Prompt','描述你希望生成的图片');
   button.disabled = true;button.textContent = '◌ 正在调用优化模型…';document.getElementById('optimizedPrompt').style.opacity = '.35';
   try {
-    const data=await modelRequest('/chat/completions',{method:'POST',body:JSON.stringify({model:config.textModel,messages:[{role:'system',content:optimizerSystemPrompt(mode,targetModel,optimizerInput.lockedTerms)},{role:'user',content:optimizerInput.prompt}]})});
+    const data=await modelRequest('/chat/completions',{method:'POST',body:JSON.stringify({model:config.textModel,messages:[{role:'system',content:optimizerSystemPrompt(mode,targetModel,optimizerInput.lockedTerms,outputLanguage)},{role:'user',content:optimizerInput.prompt}]})});
     const content=data?.choices?.[0]?.message?.content;
     if(!content)throw new Error('模型没有返回可用的 Prompt');
     renderOptimizedPrompt(typeof content==='string'?content:JSON.stringify(content));
