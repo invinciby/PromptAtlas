@@ -52,6 +52,14 @@
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || '可见范围更新失败');
   }
+  async function updateCloudFavorite(id, favorite) {
+    const response = await fetch(`/api/favorites/${encodeURIComponent(id)}`, {
+      method: favorite ? 'POST' : 'DELETE',
+      headers: { Accept: 'application/json' }
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || '收藏状态更新失败');
+  }
   async function deleteLocalPair(id) {
     const db = await dbReady;
     return new Promise((resolve,reject) => {
@@ -187,13 +195,19 @@
   const detail=document.createElement('dialog');detail.className='pair-detail';document.body.append(detail);
   function pairImageUrl(pair){ return pair.imageUrl || URL.createObjectURL(pair.image); }
   function refreshWorkspace() {
-    const ownedPairs=pairs.filter(pair=>pair.ownedByCurrentUser!==false),total=1+ownedPairs.length;
+    const ownedPairs=pairs.filter(pair=>pair.ownedByCurrentUser!==false),favoritePairs=pairs.filter(pair=>pair.favorite),total=1+ownedPairs.length;
     $('workspaceTotal').textContent=String(total);$('workspacePrompts').textContent=String(total);$('workspaceImages').textContent=String(total);
+    $('workspaceFavoritesCount').textContent=String(favoritePairs.length);
     const list=$('workspaceList');list.querySelectorAll('[data-pair-row]').forEach(row=>row.remove());
     ownedPairs.slice().reverse().slice(0,12).forEach(pair=>{
       const row=document.createElement('div'),thumb=document.createElement('span'),copy=document.createElement('p'),title=document.createElement('b'),meta=document.createElement('small'),badge=document.createElement('em');
       row.dataset.pairRow=pair.id;thumb.className='project-thumb teal';thumb.textContent='▧';title.textContent=pair.title;meta.textContent=`${pair.category} · ${pair.frame} · ${pair.model||'模型未填写'}`;badge.textContent=pair.visibility==='public'?'公开可见':'仅自己可见';
       copy.append(title,meta);row.append(thumb,copy,badge);row.tabIndex=0;row.setAttribute('role','button');row.onclick=()=>showPair(pair);row.onkeydown=event=>{if(event.key==='Enter')showPair(pair);};list.prepend(row);
+    });
+    const favorites=$('workspaceFavorites');favorites.querySelectorAll('[data-favorite-row]').forEach(row=>row.remove());favorites.querySelector('[data-favorites-empty]').hidden=favoritePairs.length>0;
+    favoritePairs.slice().reverse().forEach(pair=>{
+      const row=document.createElement('div'),thumb=document.createElement('span'),copy=document.createElement('p'),title=document.createElement('b'),meta=document.createElement('small'),remove=document.createElement('button');
+      row.dataset.favoriteRow=pair.id;thumb.className='project-thumb favorite-thumb';thumb.textContent='♥';title.textContent=pair.title;meta.textContent=`${pair.category} · ${pair.frame}`;remove.type='button';remove.className='favorite-remove';remove.textContent='取消收藏';remove.onclick=event=>{event.stopPropagation();setPairFavorite(pair,false);};copy.append(title,meta);row.append(thumb,copy,remove);row.tabIndex=0;row.setAttribute('role','button');row.onclick=()=>showPair(pair);row.onkeydown=event=>{if(event.key==='Enter')showPair(pair);};favorites.prepend(row);
     });
   }
   async function deletePair(pair) {
@@ -221,9 +235,18 @@
     }catch(error){if(select)select.value=previous;showToast('更新失败',error instanceof Error?error.message:'请稍后重试');}
     finally{if(select)select.disabled=false;}
   }
+  async function setPairFavorite(pair,next) {
+    const previous=Boolean(pair.favorite),buttons=document.querySelectorAll(`[data-favorite-id="${CSS.escape(pair.id)}"]`);buttons.forEach(button=>button.disabled=true);
+    try{
+      if(cloudAvailable)await updateCloudFavorite(pair.id,next);else{pair.favorite=next;await persist(pair);}
+      pair.favorite=next;document.querySelectorAll(`[data-favorite-id="${CSS.escape(pair.id)}"]`).forEach(button=>{button.classList.toggle('active',next);button.textContent=next?'♥':'♡';button.setAttribute('aria-label',next?`取消收藏 ${pair.title}`:`收藏 ${pair.title}`);});
+      refreshWorkspace();showToast(next?'已加入收藏':'已取消收藏',next?'可以在“我的工作台”快速找到':'已从个人收藏中移除');
+    }catch(error){pair.favorite=previous;showToast('收藏失败',error instanceof Error?error.message:'请稍后重试');}
+    finally{document.querySelectorAll(`[data-favorite-id="${CSS.escape(pair.id)}"]`).forEach(button=>button.disabled=false);}
+  }
   function showPair(pair){
-    detail.replaceChildren();const header=document.createElement('header'),headingWrap=document.createElement('div'),eyebrow=document.createElement('span'),heading=document.createElement('h2'),closeTop=document.createElement('button'),content=document.createElement('div'),visual=document.createElement('section'),imgWrap=document.createElement('div'),img=document.createElement('img'),paletteBlock=document.createElement('div'),paletteLabel=document.createElement('b'),swatches=document.createElement('div'),info=document.createElement('section'),facts=document.createElement('div'),visibilityEditor=document.createElement('div'),promptBlock=document.createElement('section'),promptHead=document.createElement('div'),promptLabel=document.createElement('b'),copyPrompt=document.createElement('button'),prompt=document.createElement('pre'),actions=document.createElement('div');
-    header.className='pair-detail-header';headingWrap.className='pair-title-wrap';eyebrow.className='pair-eyebrow';eyebrow.textContent=pair.ownedByCurrentUser===false?'COMMUNITY RESOURCE':'PROMPT · IMAGE PAIR';heading.textContent=pair.title;closeTop.className='pair-close';closeTop.type='button';closeTop.setAttribute('aria-label','关闭详情');closeTop.textContent='×';closeTop.onclick=()=>detail.close();headingWrap.append(eyebrow,heading);header.append(headingWrap,closeTop);
+    detail.replaceChildren();const header=document.createElement('header'),headingWrap=document.createElement('div'),eyebrow=document.createElement('span'),heading=document.createElement('h2'),headerActions=document.createElement('div'),favoriteTop=document.createElement('button'),closeTop=document.createElement('button'),content=document.createElement('div'),visual=document.createElement('section'),imgWrap=document.createElement('div'),img=document.createElement('img'),paletteBlock=document.createElement('div'),paletteLabel=document.createElement('b'),swatches=document.createElement('div'),info=document.createElement('section'),facts=document.createElement('div'),visibilityEditor=document.createElement('div'),promptBlock=document.createElement('section'),promptHead=document.createElement('div'),promptLabel=document.createElement('b'),copyPrompt=document.createElement('button'),prompt=document.createElement('pre'),actions=document.createElement('div');
+    header.className='pair-detail-header';headingWrap.className='pair-title-wrap';eyebrow.className='pair-eyebrow';eyebrow.textContent=pair.ownedByCurrentUser===false?'COMMUNITY RESOURCE':'PROMPT · IMAGE PAIR';heading.textContent=pair.title;headerActions.className='pair-header-actions';favoriteTop.type='button';favoriteTop.className=`pair-favorite${pair.favorite?' active':''}`;favoriteTop.dataset.favoriteId=pair.id;favoriteTop.setAttribute('aria-label',pair.favorite?`取消收藏 ${pair.title}`:`收藏 ${pair.title}`);favoriteTop.textContent=pair.favorite?'♥':'♡';favoriteTop.onclick=()=>setPairFavorite(pair,!pair.favorite);closeTop.className='pair-close';closeTop.type='button';closeTop.setAttribute('aria-label','关闭详情');closeTop.textContent='×';closeTop.onclick=()=>detail.close();headingWrap.append(eyebrow,heading);headerActions.append(favoriteTop,closeTop);header.append(headingWrap,headerActions);
     content.className='pair-detail-content';visual.className='pair-visual';imgWrap.className='pair-image-stage';img.src=pairImageUrl(pair);img.alt=pair.title;imgWrap.append(img);paletteBlock.className='pair-palette-block';paletteLabel.textContent='提取配色';swatches.className='pair-swatches';pair.colors.forEach(c=>{const i=document.createElement('i');i.style.background=c;i.title=c;i.setAttribute('aria-label',c);swatches.append(i);});paletteBlock.append(paletteLabel,swatches);visual.append(imgWrap,paletteBlock);
     info.className='pair-information';facts.className='pair-facts';for(const [label,value] of [['分类',pair.category],['框架',pair.frame],['模型',pair.model||'未填写']]){const item=document.createElement('div'),small=document.createElement('small'),b=document.createElement('b');small.textContent=label;b.textContent=value;item.append(small,b);facts.append(item);}
     visibilityEditor.className='detail-visibility';const visibilityCopy=document.createElement('span'),visibilityTitle=document.createElement('b'),visibilityHelp=document.createElement('small');visibilityTitle.textContent='可见范围';visibilityHelp.textContent=pair.ownedByCurrentUser===false?'此内容由其他用户公开共享':'修改后立即生效';visibilityCopy.append(visibilityTitle,visibilityHelp);visibilityEditor.append(visibilityCopy);
@@ -237,8 +260,8 @@
     if(document.querySelector(`[data-pair-id="${CSS.escape(pair.id)}"]`))return;
     const card=document.createElement('article');card.className='gallery-card';card.dataset.category=categories[pair.category];card.dataset.title=pair.title;card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label',`查看 ${pair.title}`);
     card.dataset.pairId=pair.id;const img=document.createElement('img');img.className='pair-cover';img.src=pairImageUrl(pair);img.alt=pair.title;
-    const body=document.createElement('div');body.className='card-body';const tag=document.createElement('div');tag.className='tags';const t=document.createElement('span'),visibility=document.createElement('span');t.textContent=pair.category;visibility.className=`visibility-badge ${pair.visibility==='public'?'public':'private'}`;visibility.textContent=pair.visibility==='public'?(pair.ownedByCurrentUser===false?'他人共享':'公开可见'):'仅自己可见';tag.append(t,visibility);
-    const title=document.createElement('h3');title.textContent=pair.title;const desc=document.createElement('p');desc.textContent=pair.frame;const sw=document.createElement('div');sw.className='pair-swatches';pair.colors.forEach(c=>{const i=document.createElement('i');i.style.background=c;i.title=c;sw.append(i);});body.append(tag,title,desc,sw);card.append(img,body);card.onclick=()=>showPair(pair);card.onkeydown=e=>{if(e.key==='Enter')showPair(pair);};$('gallery').prepend(card);
+    const body=document.createElement('div');body.className='card-body';const favorite=document.createElement('button');favorite.type='button';favorite.className=`card-favorite${pair.favorite?' active':''}`;favorite.dataset.favoriteId=pair.id;favorite.setAttribute('aria-label',pair.favorite?`取消收藏 ${pair.title}`:`收藏 ${pair.title}`);favorite.textContent=pair.favorite?'♥':'♡';favorite.onclick=event=>{event.stopPropagation();setPairFavorite(pair,!pair.favorite);};const tag=document.createElement('div');tag.className='tags';const t=document.createElement('span'),visibility=document.createElement('span');t.textContent=pair.category;visibility.className=`visibility-badge ${pair.visibility==='public'?'public':'private'}`;visibility.textContent=pair.visibility==='public'?(pair.ownedByCurrentUser===false?'他人共享':'公开可见'):'仅自己可见';tag.append(t,visibility);
+    const title=document.createElement('h3');title.textContent=pair.title;const desc=document.createElement('p');desc.textContent=pair.frame;const sw=document.createElement('div');sw.className='pair-swatches';pair.colors.forEach(c=>{const i=document.createElement('i');i.style.background=c;i.title=c;sw.append(i);});body.append(tag,title,desc,sw);card.append(img,favorite,body);card.onclick=()=>showPair(pair);card.onkeydown=e=>{if(e.key==='Enter')showPair(pair);};$('gallery').prepend(card);
     refreshWorkspace();
   }
   $('savePair').addEventListener('click',async()=>{
@@ -268,7 +291,7 @@
       description:'列出当前内容库中的 Prompt—图片对及其分类、模型、配色和框架。',
       inputSchema:{type:'object',properties:{category:{type:'string'}},additionalProperties:false},
       annotations:{readOnlyHint:true,untrustedContentHint:true},
-      execute:({category}={})=>({items:pairs.filter(pair=>!category||pair.category===category).map(({id,title,category:modelCategory,model,frame,colors,visibility,ownedByCurrentUser})=>({id,title,category:modelCategory,model,frame,colors,visibility,ownedByCurrentUser}))})
+      execute:({category}={})=>({items:pairs.filter(pair=>!category||pair.category===category).map(({id,title,category:modelCategory,model,frame,colors,visibility,ownedByCurrentUser,favorite})=>({id,title,category:modelCategory,model,frame,colors,visibility,ownedByCurrentUser,favorite}))})
     });
     modelContext.registerTool({
       name:'open_prompt_image_upload',title:'打开内容上传',

@@ -38,9 +38,10 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
 
   if (!row) return json({ error: '内容不存在或已被删除' }, 404);
 
-  await database.prepare(
-    'DELETE FROM prompt_pairs WHERE id = ? AND owner_id = ?'
-  ).bind(id, user.id).run();
+  await database.batch([
+    database.prepare('DELETE FROM prompt_favorites WHERE pair_id = ?').bind(id),
+    database.prepare('DELETE FROM prompt_pairs WHERE id = ? AND owner_id = ?').bind(id, user.id)
+  ]);
 
   try {
     await getFiles().delete(row.image_key);

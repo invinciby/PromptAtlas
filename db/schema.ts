@@ -1,4 +1,4 @@
-import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 export const promptPairs = sqliteTable('prompt_pairs', {
   id: text('id').primaryKey(),
@@ -19,4 +19,14 @@ export const promptPairs = sqliteTable('prompt_pairs', {
   index('idx_prompt_pairs_category_created_at').on(table.category, table.createdAt),
   index('idx_prompt_pairs_owner_category_created_at').on(table.ownerId, table.category, table.createdAt),
   index('idx_prompt_pairs_visibility_created_at').on(table.visibility, table.createdAt)
+]);
+
+export const promptFavorites = sqliteTable('prompt_favorites', {
+  userId: text('user_id').notNull(),
+  pairId: text('pair_id').notNull(),
+  createdAt: integer('created_at').notNull()
+}, (table) => [
+  primaryKey({ columns: [table.userId, table.pairId] }),
+  index('idx_prompt_favorites_user_created_at').on(table.userId, table.createdAt),
+  index('idx_prompt_favorites_pair_id').on(table.pairId)
 ]);

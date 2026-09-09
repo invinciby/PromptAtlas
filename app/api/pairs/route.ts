@@ -18,11 +18,14 @@ export async function GET(request: Request) {
     // existing rows belong to the first (owner) account that opens the update.
     await getDatabase().prepare("UPDATE prompt_pairs SET owner_id = ? WHERE owner_id = ''").bind(user.id).run();
     const result = await getDatabase().prepare(`
-      SELECT id, owner_id, title, prompt, category, model, visibility, frame, colors, image_name, image_type, image_size, created_at
-      FROM prompt_pairs
-      WHERE owner_id = ? OR visibility = 'public'
-      ORDER BY created_at DESC LIMIT 200
-    `).bind(user.id).all();
+      SELECT pp.id, pp.owner_id, pp.title, pp.prompt, pp.category, pp.model, pp.visibility, pp.frame,
+        pp.colors, pp.image_name, pp.image_type, pp.image_size, pp.created_at,
+        CASE WHEN pf.pair_id IS NULL THEN 0 ELSE 1 END AS is_favorite
+      FROM prompt_pairs pp
+      LEFT JOIN prompt_favorites pf ON pf.pair_id = pp.id AND pf.user_id = ?
+      WHERE pp.owner_id = ? OR pp.visibility = 'public'
+      ORDER BY pp.created_at DESC LIMIT 200
+    `).bind(user.id, user.id).all();
     return json({ items: result.results.map((row: Record<string, unknown>) => ({
       id: row.id,
       title: row.title,
@@ -31,6 +34,7 @@ export async function GET(request: Request) {
       model: row.model,
       visibility: row.visibility,
       ownedByCurrentUser: row.owner_id === user.id,
+      favorite: row.is_favorite === 1,
       frame: row.frame,
       colors: JSON.parse(String(row.colors || '[]')),
       imageName: row.image_name,
@@ -84,7 +88,7 @@ export async function POST(request: Request) {
       (id, owner_id, title, prompt, category, model, visibility, frame, colors, image_key, image_name, image_type, image_size, created_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).bind(id, user.id, title, prompt, category, model || null, visibility, frame.slice(0, 120), JSON.stringify(colors), uploadedKey, image.name.slice(0, 200), image.type, image.size, createdAt).run();
-    return json({ item: { id, title, prompt, category, model, visibility, ownedByCurrentUser: true, frame, colors, createdAt, imageUrl: `/api/images/${id}` } }, 201);
+    return json({ item: { id, title, prompt, category, model, visibility, ownedByCurrentUser: true, favorite: false, frame, colors, createdAt, imageUrl: `/api/images/${id}` } }, 201);
   } catch (error) {
     if (uploadedKey) await getFiles().delete(uploadedKey).catch(() => undefined);
     console.error('create pair failed', error);
