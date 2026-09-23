@@ -1,6 +1,9 @@
 (() => {
   const $ = id => document.getElementById(id);
-  let picture = null, colors = [], pairs = [], draftTimer, cloudAvailable = false;
+  let picture = null, colors = [], pairs = [], draftTimer, cloudAvailable = false, searchTimer, cloudRequestId=0;
+  const cloudQuery={page:1,pageSize:18,q:'',category:'',scope:'all'};
+  let cloudPagination={page:1,totalPages:1,total:0};
+  let cloudSummary={total:0,prompts:0,references:0,favorites:0};
   const categories = {'科研论文绘图':'论文绘图','实验结果绘图':'实验结果','项目答辩 / 基金':'项目答辩','知识学习故事图':'知识故事'};
   const frames = ['左右对照','上下流程','中心辐射','三角循环 + 中心目标','环形流程','横向时间轴','纵向时间轴','多面板网格','中心主体 + 周边要素','分层叙事','自由排版'];
   const dbReady = new Promise((resolve,reject) => {
@@ -17,16 +20,25 @@
       tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
     });
   }
+  function setSyncStatus(state,message){const status=document.querySelector('.draft-state'),dot=document.createElement('i');status.dataset.syncState=state;status.replaceChildren(dot,document.createTextNode(` ${message}`));status.title=state==='error'?'点击可重新同步云端内容':'';}
+  function updatePagination(){const nav=$('libraryPagination');if(!nav)return;nav.hidden=!cloudAvailable||cloudPagination.totalPages<=1;$('libraryPageState').textContent=`第 ${cloudPagination.page} / ${cloudPagination.totalPages} 页`;$('libraryPrev').disabled=cloudPagination.page<=1;$('libraryNext').disabled=cloudPagination.page>=cloudPagination.totalPages;$('libraryResultCount').textContent=`找到 ${cloudPagination.total} 条内容`;}
   async function loadCloudPairs() {
+    const requestId=++cloudRequestId;
+    setSyncStatus('syncing','正在与云端同步…');
     try {
-      const response = await fetch('/api/pairs', { headers: { Accept: 'application/json' } });
-      if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return false;
+      const params=new URLSearchParams({page:String(cloudQuery.page),pageSize:String(cloudQuery.pageSize),scope:cloudQuery.scope});if(cloudQuery.q)params.set('q',cloudQuery.q);if(cloudQuery.category)params.set('category',cloudQuery.category);
+      const response = await fetch(`/api/pairs?${params}`, { headers: { Accept: 'application/json' },cache:'no-store' });
+      if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) throw new Error(response.status===401?'请先登录后同步云端内容':'云端暂时不可用');
       const data = await response.json();
+      if(requestId!==cloudRequestId)return true;
       cloudAvailable = true;
-      document.querySelector('.draft-state').textContent = '图片与内容保存至云端';
+      document.querySelectorAll('#gallery [data-pair-id]').forEach(card=>card.remove());pairs=[];
+      cloudPagination=data.pagination||{page:1,totalPages:1,total:0};cloudSummary=data.summary||cloudSummary;
+      setSyncStatus('synced',`云端已同步 · ${new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}`);
       (data.items || []).slice().reverse().forEach(item => { pairs.push(item); renderPair(item); });
+      updatePagination();refreshWorkspace();
       return true;
-    } catch { return false; }
+    } catch(error) {if(requestId!==cloudRequestId)return false;cloudAvailable=false;setSyncStatus('error',error instanceof Error?error.message:'云端同步失败 · 点击重试');$('libraryResultCount').textContent='当前显示本机内容';return false;}
   }
   async function saveCloudPair(pair) {
     const form = new FormData();
@@ -43,15 +55,17 @@
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || '云端删除失败');
   }
-  async function updateCloudPairVisibility(id, visibility) {
+  async function updateCloudPair(id, changes) {
     const response = await fetch(`/api/pairs/${encodeURIComponent(id)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ visibility })
+      body: JSON.stringify(changes)
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || '可见范围更新失败');
+    return data.item;
   }
+  async function updateCloudPairVisibility(id, visibility) {return updateCloudPair(id,{visibility});}
   async function updateCloudFavorite(id, favorite) {
     const response = await fetch(`/api/favorites/${encodeURIComponent(id)}`, {
       method: favorite ? 'POST' : 'DELETE',
@@ -209,9 +223,9 @@
   const detail=document.createElement('dialog');detail.className='pair-detail';document.body.append(detail);
   function pairImageUrl(pair){ return pair.imageUrl || URL.createObjectURL(pair.image); }
   function refreshWorkspace() {
-    const ownedPairs=pairs.filter(pair=>pair.ownedByCurrentUser!==false),favoritePairs=pairs.filter(pair=>pair.favorite),generationTotal=Number(window.generationFavoriteCount||0),total=1+ownedPairs.length+generationTotal,promptTotal=1+ownedPairs.filter(pair=>pair.contentType!=='reference').length+generationTotal;
+    const ownedPairs=pairs.filter(pair=>pair.ownedByCurrentUser!==false),favoritePairs=pairs.filter(pair=>pair.favorite),generationTotal=Number(window.generationFavoriteCount||0),total=1+(cloudAvailable?cloudSummary.total:ownedPairs.length)+generationTotal,promptTotal=1+(cloudAvailable?cloudSummary.prompts:ownedPairs.filter(pair=>pair.contentType!=='reference').length)+generationTotal;
     $('workspaceTotal').textContent=String(total);$('workspacePrompts').textContent=String(promptTotal);$('workspaceImages').textContent=String(total);
-    $('workspaceFavoritesCount').textContent=String(favoritePairs.length+generationTotal);
+    $('workspaceFavoritesCount').textContent=String((cloudAvailable?cloudSummary.favorites:favoritePairs.length)+generationTotal);
     const list=$('workspaceList');list.querySelectorAll('[data-pair-row]').forEach(row=>row.remove());
     ownedPairs.slice().reverse().slice(0,12).forEach(pair=>{
       const row=document.createElement('div'),thumb=document.createElement('span'),copy=document.createElement('p'),title=document.createElement('b'),meta=document.createElement('small'),badge=document.createElement('em');
@@ -231,6 +245,7 @@
     try{
       if(cloudAvailable)await deleteCloudPair(pair.id);else await deleteLocalPair(pair.id);
       pairs=pairs.filter(item=>item.id!==pair.id);
+      if(cloudAvailable){cloudSummary.total=Math.max(0,cloudSummary.total-1);if(pair.contentType==='prompt_pair')cloudSummary.prompts=Math.max(0,cloudSummary.prompts-1);if(pair.favorite)cloudSummary.favorites=Math.max(0,cloudSummary.favorites-1);cloudPagination.total=Math.max(0,cloudPagination.total-1);}
       document.querySelector(`[data-pair-id="${CSS.escape(pair.id)}"]`)?.remove();
       refreshWorkspace();
       detail.close();
@@ -262,6 +277,18 @@
     if(pair.prompt)return `${pair.prompt}\n配色：${pair.colors.join('、')}\n框架：${pair.frame}`;
     return `参考这张论文图的视觉语言生成一张新的科研图。${pair.source?`\n来源：${pair.source}`:''}\n配色：${pair.colors.join('、')}\n框架：${pair.frame}`;
   }
+  function editPair(pair){
+    if(pair.ownedByCurrentUser===false)return showToast('无法编辑','共享内容只能由上传者修改');
+    const dialog=document.createElement('dialog'),form=document.createElement('form'),heading=document.createElement('h2'),grid=document.createElement('div'),actions=document.createElement('div');dialog.className='pair-edit-dialog';form.method='dialog';heading.textContent='编辑内容信息';grid.className='pair-edit-grid';actions.className='detail-controls';
+    const field=(label,value,type='input')=>{const wrap=document.createElement('label'),name=document.createElement('span'),control=type==='textarea'?document.createElement('textarea'):document.createElement('input');name.textContent=label;control.value=value||'';wrap.append(name,control);grid.append(wrap);return control;};
+    const title=field('标题',pair.title),prompt=field(pair.contentType==='reference'?'Prompt / 参考备注':'生成 Prompt',pair.prompt,'textarea'),model=field('生成模型',pair.model),source=field('来源论文 / DOI / 链接',pair.source),frame=field('框架结构',pair.frame);
+    title.maxLength=160;prompt.maxLength=5000;model.maxLength=120;source.maxLength=800;frame.maxLength=120;
+    const categoryWrap=document.createElement('label'),categoryLabel=document.createElement('span'),category=document.createElement('select');categoryLabel.textContent='所属分类';Object.keys(categories).forEach(value=>category.append(new Option(value,value)));category.value=pair.category;categoryWrap.append(categoryLabel,category);grid.append(categoryWrap);
+    const visibilityWrap=document.createElement('label'),visibilityLabel=document.createElement('span'),visibility=document.createElement('select');visibilityLabel.textContent='可见范围';visibility.append(new Option('仅自己可见','private'),new Option('公开可见','public'));visibility.value=pair.visibility;visibilityWrap.append(visibilityLabel,visibility);grid.append(visibilityWrap);
+    const paletteWrap=document.createElement('fieldset'),legend=document.createElement('legend'),palette=document.createElement('div');legend.textContent='配图颜色';palette.className='edit-palette';pair.colors.forEach((color,index)=>{const input=document.createElement('input');input.type='color';input.value=color;input.setAttribute('aria-label',`配色 ${index+1}`);palette.append(input);});paletteWrap.append(legend,palette);grid.append(paletteWrap);
+    const cancel=document.createElement('button'),save=document.createElement('button');cancel.type='button';cancel.className='secondary-btn';cancel.textContent='取消';cancel.onclick=()=>dialog.close();save.type='button';save.className='primary-btn';save.textContent='保存修改';save.onclick=async()=>{const changes={title:title.value.trim(),prompt:prompt.value.trim(),model:model.value.trim(),source:source.value.trim(),frame:frame.value.trim(),category:category.value,visibility:visibility.value,contentType:pair.contentType,colors:[...palette.querySelectorAll('input')].map(input=>input.value)};if(!changes.title||!changes.frame||(pair.contentType==='prompt_pair'&&!changes.prompt))return showToast('请补齐必填内容','标题、框架和 Prompt 不能为空');save.disabled=true;save.textContent='正在保存…';try{const updated=cloudAvailable?await updateCloudPair(pair.id,changes):(Object.assign(pair,changes),await persist(pair),changes);Object.assign(pair,changes,updated||{});document.querySelector(`[data-pair-id="${CSS.escape(pair.id)}"]`)?.remove();renderPair(pair);dialog.close();detail.close();showToast('内容已更新','标题、Prompt、分类与分析信息已保存');}catch(error){showToast('更新失败',error instanceof Error?error.message:'请稍后重试');save.disabled=false;save.textContent='保存修改';}};
+    actions.append(cancel,save);form.append(heading,grid,actions);dialog.append(form);dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();
+  }
   function showPair(pair){
     detail.replaceChildren();const header=document.createElement('header'),headingWrap=document.createElement('div'),eyebrow=document.createElement('span'),heading=document.createElement('h2'),headerActions=document.createElement('div'),favoriteTop=document.createElement('button'),closeTop=document.createElement('button'),content=document.createElement('div'),visual=document.createElement('section'),imgWrap=document.createElement('div'),img=document.createElement('img'),paletteBlock=document.createElement('div'),paletteLabel=document.createElement('b'),swatches=document.createElement('div'),info=document.createElement('section'),facts=document.createElement('div'),visibilityEditor=document.createElement('div'),promptBlock=document.createElement('section'),promptHead=document.createElement('div'),promptLabel=document.createElement('b'),copyPrompt=document.createElement('button'),prompt=document.createElement('pre'),actions=document.createElement('div');
     header.className='pair-detail-header';headingWrap.className='pair-title-wrap';eyebrow.className='pair-eyebrow';eyebrow.textContent=pair.contentType==='reference'?'PAPER FIGURE REFERENCE':pair.ownedByCurrentUser===false?'COMMUNITY RESOURCE':'PROMPT · IMAGE PAIR';heading.textContent=pair.title;headerActions.className='pair-header-actions';favoriteTop.type='button';favoriteTop.className=`pair-favorite${pair.favorite?' active':''}`;favoriteTop.dataset.favoriteId=pair.id;favoriteTop.setAttribute('aria-label',pair.favorite?`取消收藏 ${pair.title}`:`收藏 ${pair.title}`);favoriteTop.textContent=pair.favorite?'♥':'♡';favoriteTop.onclick=()=>setPairFavorite(pair,!pair.favorite);closeTop.className='pair-close';closeTop.type='button';closeTop.setAttribute('aria-label','关闭详情');closeTop.textContent='×';closeTop.onclick=()=>detail.close();headingWrap.append(eyebrow,heading);headerActions.append(favoriteTop,closeTop);header.append(headingWrap,headerActions);
@@ -270,7 +297,7 @@
     visibilityEditor.className='detail-visibility';const visibilityCopy=document.createElement('span'),visibilityTitle=document.createElement('b'),visibilityHelp=document.createElement('small');visibilityTitle.textContent='可见范围';visibilityHelp.textContent=pair.ownedByCurrentUser===false?'此内容由其他用户公开共享':'修改后立即生效';visibilityCopy.append(visibilityTitle,visibilityHelp);visibilityEditor.append(visibilityCopy);
     if(pair.ownedByCurrentUser!==false){const select=document.createElement('select');select.dataset.visibilitySelect='true';select.setAttribute('aria-label','修改可见范围');select.append(new Option('仅自己可见','private'),new Option('公开可见','public'));select.value=pair.visibility==='public'?'public':'private';select.onchange=()=>setPairVisibility(pair,select.value);visibilityEditor.append(select);}else{const badge=document.createElement('em');badge.textContent='公开可见';visibilityEditor.append(badge);}
     promptBlock.className=`pair-prompt-block${pair.prompt?'':' empty'}`;promptHead.className='pair-prompt-head';promptLabel.textContent=pair.contentType==='reference'?'Prompt / 参考备注':'生成 Prompt';promptHead.append(promptLabel);if(pair.prompt){copyPrompt.type='button';copyPrompt.className='text-btn';copyPrompt.textContent='复制 Prompt';copyPrompt.onclick=async()=>{try{await navigator.clipboard.writeText(pair.prompt);showToast('已复制 Prompt');}catch{showToast('请手动复制','选中 Prompt 文字进行复制');}};promptHead.append(copyPrompt);}prompt.textContent=pair.prompt||'这张论文参考图没有保存 Prompt。可以直接借鉴它的配色和框架。';promptBlock.append(promptHead,prompt);
-    actions.className='detail-controls';const controls=[];if(pair.ownedByCurrentUser!==false)controls.push(['删除内容',()=>deletePair(pair),'delete']);controls.push([pair.contentType==='reference'?'基于此图尝试':'基于此案例尝试',()=>{$('labPrompt').value=pairLabPrompt(pair);detail.close();openView('lab');},'primary']);
+    actions.className='detail-controls';const controls=[];if(pair.ownedByCurrentUser!==false){controls.push(['删除内容',()=>deletePair(pair),'delete']);controls.push(['编辑信息',()=>editPair(pair),'edit']);}controls.push([pair.contentType==='reference'?'基于此图尝试':'基于此案例尝试',()=>{$('labPrompt').value=pairLabPrompt(pair);detail.close();openView('lab');},'primary']);
     for(const [label,handler,kind] of controls){const b=document.createElement('button');b.className=kind==='delete'?'secondary-btn danger-btn':'secondary-btn';b.textContent=label;b.onclick=handler;actions.append(b);}
     const tryButton=actions.lastElementChild;if(tryButton)tryButton.className='primary-btn';info.append(facts,visibilityEditor,promptBlock,actions);content.append(visual,info);detail.append(header,content);detail.onclose=()=>{if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);};detail.showModal();
   }
@@ -290,7 +317,8 @@
     const pair=record(crypto.randomUUID());$('savePair').disabled=true;clearTimeout(draftTimer);
     try{
       const saved=cloudAvailable?await saveCloudPair(pair):(await persist(pair),pair);
-      pairs.push(saved);renderPair(saved);filterGallery('全部');search.value='';openView('discover');
+      search.value='';cloudQuery.q='';cloudQuery.category='';cloudQuery.scope='all';cloudQuery.page=1;$('libraryScope').value='all';document.querySelectorAll('.filter-pills [data-filter]').forEach(button=>button.classList.toggle('active',button.dataset.filter==='全部'));document.querySelectorAll('.gallery-card').forEach(card=>card.classList.remove('hidden'));
+      if(cloudAvailable)await loadCloudPairs();else{pairs.push(saved);renderPair(saved);}openView('discover');
       showToast(contentType==='reference'?'论文参考图已收藏':'Prompt—图片对已保存',cloudAvailable?'图片与内容已上传到云端':'已加入本机内容库，点击卡片查看详情');
     }
     catch(error){showToast('保存失败',error instanceof Error?error.message:'请稍后重试');}finally{$('savePair').disabled=false;}
@@ -322,5 +350,12 @@
     });
   }
   window.addEventListener('generation-favorites-changed',event=>{window.generationFavoriteCount=Number(event.detail?.count||0);refreshWorkspace();});
+  window.addEventListener('promptatlas-search-changed',event=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{cloudQuery.q=event.detail?.query||'';cloudQuery.page=1;if(cloudAvailable)loadCloudPairs();},350);});
+  window.addEventListener('promptatlas-filter-changed',event=>{const selected=event.detail?.category||'全部';cloudQuery.category=Object.keys(categories).find(key=>categories[key]===selected)||'';cloudQuery.page=1;if(cloudAvailable)loadCloudPairs();});
+  $('libraryScope').addEventListener('change',()=>{cloudQuery.scope=$('libraryScope').value;cloudQuery.page=1;loadCloudPairs();});
+  $('libraryPrev').addEventListener('click',()=>{if(cloudQuery.page>1){cloudQuery.page--;loadCloudPairs();}});
+  $('libraryNext').addEventListener('click',()=>{if(cloudQuery.page<cloudPagination.totalPages){cloudQuery.page++;loadCloudPairs();}});
+  document.querySelector('.draft-state').addEventListener('click',()=>{if(document.querySelector('.draft-state').dataset.syncState==='error')loadCloudPairs();});
+  window.addEventListener('online',()=>loadCloudPairs());window.addEventListener('offline',()=>setSyncStatus('error','当前离线 · 草稿仍保存在本机'));
   window.addEventListener('hashchange',()=>{const name=location.hash.slice(1);if(views.some(v=>v.id===name)&&!$(name).classList.contains('active'))openView(name);});
 })();

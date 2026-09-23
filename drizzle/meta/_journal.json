@@ -43,6 +43,13 @@
       "when": 1788958338663,
       "tag": "0005_early_ikaris",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1789958851898,
+      "tag": "0006_breezy_mister_sinister",
+      "breakpoints": true
     }
   ]
 }

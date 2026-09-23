@@ -11,7 +11,7 @@ function getConnection() {
 function normalizeBaseUrl(baseUrl) {
   const url = new URL(baseUrl);
   if (url.protocol !== 'https:' && url.hostname !== 'localhost' && url.hostname !== '127.0.0.1') throw new Error('Base URL 必须使用 HTTPS');
-  const endpointSuffixes = ['/chat/completions', '/images/generations', '/models'];
+  const endpointSuffixes = ['/chat/completions', '/images/generations', '/models', '/messages'];
   let pathname = url.pathname.replace(/\/+$/, '');
   const suffix = endpointSuffixes.find(item => pathname.endsWith(item));
   if (suffix) pathname = pathname.slice(0, -suffix.length);
@@ -30,7 +30,7 @@ async function modelRequest(path, options = {}) {
 }
 
 async function proxyRequest(config,path,options={}) {
-  const response = await fetch('/api/model-proxy', { method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({baseUrl:config.baseUrl,apiKey:config.apiKey,path,method:options.method||'POST',body:options.body?JSON.parse(options.body):undefined}) });
+  const response = await fetch('/api/model-proxy', { method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({baseUrl:config.baseUrl,apiKey:config.apiKey,provider:config.provider||'openai',textModel:config.textModel,imageModel:config.imageModel,path,method:options.method||'POST',body:options.body?JSON.parse(options.body):undefined}) });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     const fallback = response.status === 401 ? 'API Key 无效或中转站拒绝了鉴权'
@@ -115,6 +115,7 @@ function filterGallery(category) {
   document.querySelectorAll('.gallery-card').forEach(card => card.classList.toggle('hidden', category !== '全部' && card.dataset.category !== category));
   document.querySelectorAll('.filter-pills [data-filter]').forEach(btn => btn.classList.toggle('active', btn.dataset.filter === category));
   if (!document.getElementById('discover').classList.contains('active')) openView('discover');
+  window.dispatchEvent(new CustomEvent('promptatlas-filter-changed',{detail:{category}}));
 }
 filterButtons.forEach(btn => btn.addEventListener('click', () => filterGallery(btn.dataset.filter)));
 
@@ -140,6 +141,7 @@ search.addEventListener('input', () => {
   const query = search.value.trim().toLowerCase();
   if (!document.getElementById('discover').classList.contains('active')) openView('discover');
   document.querySelectorAll('.gallery-card').forEach(card => card.classList.toggle('hidden', query && !card.textContent.toLowerCase().includes(query)));
+  window.dispatchEvent(new CustomEvent('promptatlas-search-changed',{detail:{query:search.value.trim()}}));
 });
 document.addEventListener('keydown', event => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); search.focus(); }
@@ -274,29 +276,45 @@ document.getElementById('optimizeBtn').addEventListener('click', async event => 
     const data=await modelRequest('/chat/completions',{method:'POST',body:JSON.stringify({model:config.textModel,messages:[{role:'system',content:optimizerSystemPrompt(mode,targetModel,optimizerInput.lockedTerms,outputLanguage)},{role:'user',content:optimizerInput.prompt}]})});
     const content=data?.choices?.[0]?.message?.content;
     if(!content)throw new Error('模型没有返回可用的 Prompt');
-    renderOptimizedPrompt(typeof content==='string'?content:JSON.stringify(content));
+    const optimized=typeof content==='string'?content:JSON.stringify(content);
+    renderOptimizedPrompt(optimized);
+    activePromptLineage={id:null,threadId:activePromptLineage?.threadId||null,parentVersionId:activePromptLineage?.id||null,input:optimizerInput.prompt,output:optimized,mode,optimizerModel:config.textModel,targetModel,outputLanguage,lockedTerms:optimizerInput.lockedTerms};
     document.getElementById('scoreValue').textContent = mode === '科研严谨' ? '94' : '91';
     showToast('Prompt 优化完成', `${config.textModel || model} · ${mode}`);
   } catch(error) { showToast('优化失败',error instanceof Error?error.message:'请检查模型配置'); }
   finally {document.getElementById('optimizedPrompt').style.opacity = '1';button.textContent = original;button.disabled = false;}
 });
 
-function getOptimizationHistory(){try{return JSON.parse(localStorage.getItem('promptatlas-optimization-history')||'[]');}catch{return [];}}
-function saveOptimization(){
+let activePromptLineage=null;
+let cloudPromptVersions=[];
+function getLocalOptimizationHistory(){try{return JSON.parse(localStorage.getItem('promptatlas-optimization-history')||'[]');}catch{return [];}}
+async function loadPromptVersions(){
+  try{const response=await fetch('/api/prompt-versions?pageSize=50',{headers:{Accept:'application/json'}});if(!response.ok)throw new Error('cloud unavailable');const data=await response.json();cloudPromptVersions=data.items||[];renderPromptVersionList();return cloudPromptVersions;}
+  catch{return getLocalOptimizationHistory();}
+}
+function renderPromptVersionList(){
+  const list=document.getElementById('promptVersionList');if(!list)return;list.querySelectorAll('[data-prompt-version]').forEach(item=>item.remove());
+  const empty=list.querySelector('[data-version-empty]');if(empty)empty.hidden=cloudPromptVersions.length>0;
+  cloudPromptVersions.slice(0,8).forEach(item=>{const row=document.createElement('button'),copy=document.createElement('span'),title=document.createElement('b'),meta=document.createElement('small'),badge=document.createElement('em');row.type='button';row.dataset.promptVersion=item.id;title.textContent=item.title;meta.textContent=`${item.mode||'Prompt 优化'} · ${item.targetModel||'未指定目标模型'} · ${new Date(item.createdAt).toLocaleString()}`;badge.textContent=`v${item.versionNumber||1}`;copy.append(title,meta);row.append(copy,badge);row.onclick=()=>loadPromptVersion(item);list.append(row);});
+}
+function loadPromptVersion(item){rawPrompt.value=item.input;rawPrompt.dispatchEvent(new Event('input'));renderOptimizedPrompt(item.output);activePromptLineage={...item,parentVersionId:item.id};showToast('已载入 Prompt 版本',`v${item.versionNumber||1} · 下一次保存将形成后续版本`);}
+async function saveOptimization(){
   const output=document.getElementById('optimizedPrompt').innerText.trim();
   if(!output)return showToast('没有可保存的结果','请先完成一次 Prompt 优化');
-  const item={id:crypto.randomUUID(),input:rawPrompt.value.trim(),output,mode:document.querySelector('.mode-card.active')?.dataset.mode||'未指定',createdAt:Date.now()};
-  localStorage.setItem('promptatlas-optimization-history',JSON.stringify([item,...getOptimizationHistory()].slice(0,20)));
-  showToast('优化版本已保存',item.mode);
+  const parsed=parseOptimizerInput(rawPrompt.value),config=getConnection();
+  const draft={title:parsed.prompt.slice(0,80)||'未命名 Prompt',input:parsed.prompt,output,mode:document.querySelector('.mode-card.active')?.dataset.mode||'未指定',optimizerModel:config?.textModel||'',targetModel:document.getElementById('targetImageModel').value,outputLanguage:document.getElementById('imageTextLanguage').value,lockedTerms:parsed.lockedTerms,parentVersionId:activePromptLineage?.id||null};
+  try{const response=await fetch('/api/prompt-versions',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(draft)});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'云端保存失败');activePromptLineage=data.item;cloudPromptVersions.unshift(data.item);renderPromptVersionList();showToast('Prompt 版本已保存',`v${data.item.versionNumber} · 已同步到云端`);}
+  catch{const item={id:crypto.randomUUID(),...draft,createdAt:Date.now(),versionNumber:1};localStorage.setItem('promptatlas-optimization-history',JSON.stringify([item,...getLocalOptimizationHistory()].slice(0,20)));activePromptLineage=item;showToast('版本已保存在本机','云端暂时不可用，当前浏览器仍可继续使用');}
 }
 document.getElementById('saveOptimization').addEventListener('click',saveOptimization);
 document.getElementById('historyBtn').addEventListener('click',()=>{
-  const items=getOptimizationHistory(),dialog=document.createElement('dialog');dialog.className='pair-detail history-dialog';
+  loadPromptVersions().then(items=>{const dialog=document.createElement('dialog');dialog.className='pair-detail history-dialog';
   const heading=document.createElement('h2');heading.textContent='优化历史';dialog.append(heading);
   if(!items.length){const empty=document.createElement('p');empty.textContent='还没有保存的优化版本。完成优化后点击“保存版本”即可保留。';dialog.append(empty);}
-  items.forEach(item=>{const button=document.createElement('button');button.type='button';button.className='history-item';const title=document.createElement('b'),meta=document.createElement('small');title.textContent=item.input.slice(0,52)||'未命名 Prompt';meta.textContent=`${item.mode} · ${new Date(item.createdAt).toLocaleString()}`;button.append(title,meta);button.onclick=()=>{rawPrompt.value=item.input;rawPrompt.dispatchEvent(new Event('input'));renderOptimizedPrompt(item.output);dialog.close();showToast('已载入历史版本');};dialog.append(button);});
-  const close=document.createElement('button');close.type='button';close.className='secondary-btn';close.textContent='关闭';close.onclick=()=>dialog.close();dialog.append(close);dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();
+  items.forEach(item=>{const button=document.createElement('button');button.type='button';button.className='history-item';const title=document.createElement('b'),meta=document.createElement('small');title.textContent=`${item.title||item.input.slice(0,52)||'未命名 Prompt'} · v${item.versionNumber||1}`;meta.textContent=`${item.mode} · ${new Date(item.createdAt).toLocaleString()}`;button.append(title,meta);button.onclick=()=>{loadPromptVersion(item);dialog.close();};dialog.append(button);});
+  const close=document.createElement('button');close.type='button';close.className='secondary-btn';close.textContent='关闭';close.onclick=()=>dialog.close();dialog.append(close);dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();});
 });
+loadPromptVersions();
 
 document.getElementById('copyPrompt').addEventListener('click', async () => {
   const value = document.getElementById('optimizedPrompt').innerText;
@@ -352,9 +370,9 @@ async function loadGenerationFavorites(){
 function showGenerationFavorite(item){
   const dialog=document.createElement('dialog'),header=document.createElement('header'),headingWrap=document.createElement('div'),eyebrow=document.createElement('span'),heading=document.createElement('h2'),close=document.createElement('button'),content=document.createElement('div'),visual=document.createElement('section'),image=document.createElement('img'),info=document.createElement('section'),facts=document.createElement('div'),promptBlock=document.createElement('section'),promptHead=document.createElement('div'),promptLabel=document.createElement('b'),copy=document.createElement('button'),prompt=document.createElement('pre'),actions=document.createElement('div'),remove=document.createElement('button');
   dialog.className='pair-detail generation-favorite-detail';header.className='pair-detail-header';headingWrap.className='pair-title-wrap';eyebrow.className='pair-eyebrow';eyebrow.textContent='GENERATED FAVORITE';heading.textContent=item.title;headingWrap.append(eyebrow,heading);close.type='button';close.className='pair-close';close.textContent='×';close.setAttribute('aria-label','关闭详情');close.onclick=()=>dialog.close();header.append(headingWrap,close);
-  content.className='pair-detail-content';visual.className='pair-visual';image.src=item.imageUrl;image.alt=item.title;visual.append(image);info.className='pair-information';facts.className='pair-facts';for(const [label,value] of [['模型',item.model],['画面比例',item.size],['质量',item.quality]]){const box=document.createElement('div'),small=document.createElement('small'),b=document.createElement('b');small.textContent=label;b.textContent=value;box.append(small,b);facts.append(box);}
+  content.className='pair-detail-content';visual.className='pair-visual';image.src=item.imageUrl;image.alt=item.title;visual.append(image);info.className='pair-information';facts.className='pair-facts';for(const [label,value] of [['生图模型',item.model],['画面比例',item.size],['质量',item.quality],['Prompt 版本',item.promptVersionId?`v${item.requestParameters?.versionNumber||'已关联'}`:'直接输入'],['优化方式',item.optimizationMode||'未记录'],['文字语言',item.outputLanguage||'未记录']]){const box=document.createElement('div'),small=document.createElement('small'),b=document.createElement('b');small.textContent=label;b.textContent=value;box.append(small,b);facts.append(box);}
   promptBlock.className='pair-prompt-block';promptHead.className='pair-prompt-head';promptLabel.textContent='生成 Prompt';copy.type='button';copy.className='text-btn';copy.textContent='复制 Prompt';copy.onclick=async()=>{try{await navigator.clipboard.writeText(item.prompt);showToast('已复制 Prompt');}catch{showToast('请手动复制');}};promptHead.append(promptLabel,copy);prompt.textContent=item.prompt;promptBlock.append(promptHead,prompt);
-  actions.className='detail-controls';remove.type='button';remove.className='secondary-btn danger-btn';remove.textContent='取消收藏';remove.onclick=()=>deleteGenerationFavorite(item,dialog);actions.append(remove);info.append(facts,promptBlock,actions);content.append(visual,info);dialog.append(header,content);dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();
+  actions.className='detail-controls';remove.type='button';remove.className='secondary-btn danger-btn';remove.textContent='取消收藏';remove.onclick=()=>deleteGenerationFavorite(item,dialog);actions.append(remove);info.append(facts);if(item.sourcePrompt){const sourceBlock=document.createElement('section'),sourceLabel=document.createElement('b'),sourceText=document.createElement('pre');sourceBlock.className='pair-prompt-block lineage-source';sourceLabel.textContent='原始绘图需求';sourceText.textContent=item.sourcePrompt;sourceBlock.append(sourceLabel,sourceText);info.append(sourceBlock);}info.append(promptBlock,actions);content.append(visual,info);dialog.append(header,content);dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();
 }
 
 async function deleteGenerationFavorite(item,dialog){
@@ -375,7 +393,9 @@ async function saveGeneratedFavorite(button,card){
     const imageResponse=await fetch(image.src);if(!imageResponse.ok)throw new Error('无法读取生成图片');
     const blob=await imageResponse.blob(),form=new FormData(),variant=[...document.querySelectorAll('.generation-card')].indexOf(card)+1;
     form.append('image',new File([blob],`generation-${variant}.${blob.type==='image/webp'?'webp':blob.type==='image/jpeg'?'jpg':'png'}`,{type:blob.type||'image/png'}));
-    form.append('title',`生成方案 ${String.fromCharCode(64+variant)}`);form.append('prompt',prompt);form.append('model',config.imageModel);form.append('provider',config.name||'OpenAI 兼容服务');form.append('size',size);form.append('quality',quality);
+    const lineage=activePromptLineage||{};
+    form.append('title',`生成方案 ${String.fromCharCode(64+variant)}`);form.append('prompt',prompt);form.append('model',config.imageModel);form.append('provider',config.name||'模型服务');form.append('size',size);form.append('quality',quality);
+    form.append('promptVersionId',lineage.id||'');form.append('sourcePrompt',lineage.input||'');form.append('optimizationMode',lineage.mode||'');form.append('optimizerModel',lineage.optimizerModel||'');form.append('targetModel',lineage.targetModel||config.imageModel||'');form.append('outputLanguage',lineage.outputLanguage||'');form.append('lockedTerms',JSON.stringify(lineage.lockedTerms||[]));form.append('requestParameters',JSON.stringify({provider:config.provider||'openai',size,quality,versionNumber:lineage.versionNumber||null}));
     const data=await generationApi('',{method:'POST',body:form});generationFavorites.unshift(data.item);button.dataset.favoriteId=data.item.id;button.classList.add('liked');button.textContent='♥';renderGenerationFavorites();showToast('已收藏到工作台','图片、Prompt、模型和生成参数均已保存');
   }catch(error){showToast('收藏失败',error.message||'请稍后重试');}
   finally{button.disabled=false;}
@@ -426,16 +446,19 @@ document.querySelectorAll('.provider-tabs button').forEach(btn => btn.addEventLi
   document.querySelectorAll('.provider-tabs button').forEach(item => item.classList.remove('active'));
   btn.classList.add('active');
   const provider = btn.dataset.provider;
+  modelDialog.dataset.provider=provider.toLowerCase();
   const presets = {
     OpenAI: ['我的 OpenAI', 'https://api.openai.com/v1', 'gpt-5', 'gpt-image-1'],
-    Gemini: ['我的 Gemini', 'https://generativelanguage.googleapis.com/v1beta/openai', 'gemini-3.8-flash', 'gemini-2.5-flash-image'],
-    Claude: ['我的 Claude', 'https://api.anthropic.com/v1', 'claude-opus-5', ''],
+    Gemini: ['我的 Gemini', 'https://generativelanguage.googleapis.com/v1beta/openai', 'gemini-3.5-flash', 'gemini-3.1-flash-image'],
+    Claude: ['我的 Claude', 'https://api.anthropic.com/v1', 'claude-sonnet-5', ''],
     Compatible: ['自定义中转', 'https://your-api.example.com/v1', 'text-model', 'image-model']
   }[provider];
   document.getElementById('configName').value = presets[0];
   document.getElementById('baseUrl').value = presets[1];
   document.getElementById('textModelName').value = presets[2];
   document.getElementById('imageModelName').value = presets[3];
+  document.getElementById('imageModelName').disabled=provider==='Claude';
+  document.getElementById('modelDiagnostic').hidden=true;
 }));
 
 document.getElementById('toggleKey').addEventListener('click', event => {
@@ -445,14 +468,16 @@ document.getElementById('toggleKey').addEventListener('click', event => {
 });
 document.getElementById('testConnection').addEventListener('click', async event => {
   const btn = event.currentTarget;
-  const draft={baseUrl:document.getElementById('baseUrl').value.trim(),apiKey:document.getElementById('apiKey').value.trim()};
+  const draft={baseUrl:document.getElementById('baseUrl').value.trim(),apiKey:document.getElementById('apiKey').value.trim(),provider:modelDialog.dataset.provider||'openai',textModel:document.getElementById('textModelName').value.trim(),imageModel:document.getElementById('imageModelName').value.trim()};
   if(!draft.baseUrl||!draft.apiKey)return showToast('配置不完整','请填写 Base URL 和 API Key');
   btn.disabled=true;btn.textContent = '连接中…';
   try{
     draft.baseUrl=normalizeBaseUrl(draft.baseUrl);
     document.getElementById('baseUrl').value=draft.baseUrl;
-    await proxyRequest(draft,'/models',{method:'GET'});
-    btn.textContent='✓ 连接成功';showToast('模型服务连接成功','Base URL 与 API Key 可用');
+    const diagnostic=await proxyRequest(draft,'/diagnostics',{method:'POST',body:'{}'});
+    const panel=document.getElementById('modelDiagnostic');panel.hidden=false;panel.replaceChildren();
+    const title=document.createElement('b'),summary=document.createElement('span'),note=document.createElement('small');title.textContent='连接诊断通过';summary.textContent=`文本优化 ${diagnostic.text?.configured&&diagnostic.text?.modelFound?'可用':'需检查'} · 图片生成 ${diagnostic.image?.supported?(diagnostic.image?.configured&&diagnostic.image?.modelFound?'可用':'需检查'):'不支持'} · ${diagnostic.latencyMs}ms`;note.textContent=diagnostic.note||'';panel.append(title,summary,note);
+    btn.textContent='✓ 诊断通过';showToast('模型连接诊断完成',summary.textContent);
   }
   catch(error){
     if(error && [404,405,501].includes(error.status)){
@@ -466,7 +491,7 @@ document.getElementById('testConnection').addEventListener('click', async event 
   finally{btn.disabled=false;}
 });
 document.getElementById('saveConnection').addEventListener('click', event => {
-  const config = { name: document.getElementById('configName').value.trim(),baseUrl:document.getElementById('baseUrl').value.trim(),apiKey:document.getElementById('apiKey').value.trim(),textModel:document.getElementById('textModelName').value.trim(),imageModel:document.getElementById('imageModelName').value.trim() };
+  const config = { provider:modelDialog.dataset.provider||'openai',name: document.getElementById('configName').value.trim(),baseUrl:document.getElementById('baseUrl').value.trim(),apiKey:document.getElementById('apiKey').value.trim(),textModel:document.getElementById('textModelName').value.trim(),imageModel:document.getElementById('imageModelName').value.trim() };
   if(!config.baseUrl||!config.apiKey||!config.textModel){event.preventDefault();return showToast('配置不完整','Base URL、API Key 和优化模型为必填项');}
   try{config.baseUrl=normalizeBaseUrl(config.baseUrl);document.getElementById('baseUrl').value=config.baseUrl;}catch(error){event.preventDefault();return showToast('Base URL 不可用',error instanceof Error?error.message:'请输入有效地址');}
   localStorage.setItem('promptatlas-config', JSON.stringify(config));
@@ -474,5 +499,6 @@ document.getElementById('saveConnection').addEventListener('click', event => {
 });
 
 const savedConnection=getConnection();
-if(savedConnection){document.getElementById('configName').value=savedConnection.name||'';document.getElementById('baseUrl').value=savedConnection.baseUrl||'';document.getElementById('apiKey').value=savedConnection.apiKey||'';document.getElementById('textModelName').value=savedConnection.textModel||'';document.getElementById('imageModelName').value=savedConnection.imageModel||'';}
+if(savedConnection){modelDialog.dataset.provider=savedConnection.provider||'openai';document.querySelectorAll('.provider-tabs button').forEach(button=>button.classList.toggle('active',button.dataset.provider.toLowerCase()===modelDialog.dataset.provider));document.getElementById('configName').value=savedConnection.name||'';document.getElementById('baseUrl').value=savedConnection.baseUrl||'';document.getElementById('apiKey').value=savedConnection.apiKey||'';document.getElementById('textModelName').value=savedConnection.textModel||'';document.getElementById('imageModelName').value=savedConnection.imageModel||'';document.getElementById('imageModelName').disabled=modelDialog.dataset.provider==='claude';}
+else modelDialog.dataset.provider='openai';
 refreshConnectionUI();

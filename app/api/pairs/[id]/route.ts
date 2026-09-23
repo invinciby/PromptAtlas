@@ -12,18 +12,44 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   if (!user) return unauthorized();
 
   const { id } = await context.params;
-  const body = await request.json().catch(() => null) as { visibility?: unknown } | null;
-  const visibility = body?.visibility;
-  if (visibility !== 'private' && visibility !== 'public') {
-    return json({ error: '可见范围不正确' }, 400);
+  const body = await request.json().catch(() => null) as Record<string, unknown> | null;
+  if (!body) return json({ error: '请求格式不正确' }, 400);
+  const database = getDatabase();
+  const current = await database.prepare(`
+    SELECT title, prompt, category, content_type, source, model, visibility, frame, colors
+    FROM prompt_pairs WHERE id = ? AND owner_id = ? LIMIT 1
+  `).bind(id, user.id).first<Record<string, unknown>>();
+  if (!current) return json({ error: '内容不存在或无权修改' }, 404);
+
+  const title = String(body.title ?? current.title).trim();
+  const prompt = String(body.prompt ?? current.prompt).trim();
+  const category = String(body.category ?? current.category).trim();
+  const contentType = String(body.contentType ?? current.content_type);
+  const source = String(body.source ?? current.source).trim();
+  const model = String(body.model ?? current.model ?? '').trim();
+  const visibility = String(body.visibility ?? current.visibility);
+  const frame = String(body.frame ?? current.frame).trim();
+  let colors: unknown = body.colors;
+  if (colors === undefined) {
+    try { colors = JSON.parse(String(current.colors || '[]')); } catch { colors = null; }
+  }
+  const allowedCategories = new Set(['科研论文绘图', '实验结果绘图', '项目答辩 / 基金', '知识学习故事图']);
+  if (!title || title.length > 160 || !frame || frame.length > 120 || !allowedCategories.has(category) || !['prompt_pair', 'reference'].includes(contentType) || !['private', 'public'].includes(visibility)) {
+    return json({ error: '标题、分类、框架或可见范围不正确' }, 400);
+  }
+  if (contentType === 'prompt_pair' && !prompt) return json({ error: 'Prompt—图片对需要填写生成 Prompt' }, 400);
+  if (prompt.length > 5000 || source.length > 800 || model.length > 120 || !Array.isArray(colors) || colors.length > 12 || !colors.every(c => /^#[0-9a-f]{6}$/i.test(String(c)))) {
+    return json({ error: '内容格式不正确' }, 400);
   }
 
-  const result = await getDatabase().prepare(
-    'UPDATE prompt_pairs SET visibility = ? WHERE id = ? AND owner_id = ?'
-  ).bind(visibility, id, user.id).run();
+  const updatedAt = Date.now();
+  const result = await database.prepare(`
+    UPDATE prompt_pairs SET title = ?, prompt = ?, category = ?, content_type = ?, source = ?, model = ?, visibility = ?, frame = ?, colors = ?, updated_at = ?
+    WHERE id = ? AND owner_id = ?
+  `).bind(title, prompt, category, contentType, source, model || null, visibility, frame, JSON.stringify(colors), updatedAt, id, user.id).run();
 
   if (!result.meta.changes) return json({ error: '内容不存在或无权修改' }, 404);
-  return json({ updated: true, id, visibility });
+  return json({ updated: true, item: { id, title, prompt, category, contentType, source, model, visibility, frame, colors, updatedAt } });
 }
 
 export async function DELETE(request: Request, context: { params: Promise<{ id: string }> }) {
