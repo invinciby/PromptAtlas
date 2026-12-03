@@ -8,3 +8,15 @@ dist/
 *.tgz
 .DS_Store
 *.tsbuildinfo
+
+# 调试与归档
+.playwright-mcp/
+archive/
+
+# spec-workflow 工具脚手架（templates/ 为工具自带，specs/、steering/ 为空）
+.spec-workflow/
+
+# 静态原型产物：由 scripts/sync-static.mjs 从根目录 index.html / styles.css / js/ 生成，
+# 每次 dev、build 都会重建，不入版本库（public/brand/ 是手写资源，照常跟踪）
+public/prototype/
+public/vendor/

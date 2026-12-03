@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>学术汇报样式样例</title>
+<link rel="stylesheet" href="./slide.css" />
+<style>
+  /* 便于逐页截图核对：#s1 / #s2 / #s3 */
+  body:has(.slide:target) { padding: 0; gap: 0; background: #fff; }
+  body:has(.slide:target) .slide:not(:target) { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ① 左右双栏 · 竖线页头 · 结论式页脚 -->
+<section class="slide" id="s1">
+  <header class="s-header deco-line">
+    <div class="s-title-block">
+      <div class="s-kicker">研究汇报 · 肿瘤免疫</div>
+      <h1 class="s-title">肿瘤相关巨噬细胞促进血管生成的机制</h1>
+    </div>
+  </header>
+
+  <main class="s-main m-two-col">
+    <div class="col">
+      <ul class="s-points">
+        <li><b>VEGF-A 分泌</b>：M2 型 TAM 上调 HIF-1α，驱动血管内皮增殖</li>
+        <li><b>免疫抑制</b>：IL-10 抑制 CD8⁺ T 细胞浸润</li>
+        <li><b>基质重塑</b>：MMP-9 降解基底膜，促内皮出芽</li>
+      </ul>
+    </div>
+    <div class="col">
+      <div class="callout">
+        <h3>干预切入点</h3>
+        <p>靶向 CSF1R 清除 TAM，可降低 VEGF-A 水平并恢复 CD8⁺ T 细胞功能。</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="s-footer f-takeaway">
+    <div class="f-left">TAM 是促血管生成回路的核心节点</div>
+    <div class="f-page">01 / 12</div>
+  </footer>
+</section>
+
+<!-- ② 左图右文 · 胶囊页头 · 元信息页脚 -->
+<section class="slide" id="s2">
+  <header class="s-header deco-capsule deco-rule">
+    <div class="s-title-block">
+      <div class="s-kicker">02 / 实验设计</div>
+      <h1 class="s-title">CSF1R 阻断与血管生成抑制的联合策略</h1>
+    </div>
+  </header>
+
+  <main class="s-main m-media">
+    <div class="media">
+      <svg viewBox="0 0 420 300" fill="none" stroke="#0C8A72" stroke-width="2">
+        <rect x="70" y="110" width="90" height="70" rx="8" fill="#F1F7F4" />
+        <rect x="260" y="40" width="90" height="70" rx="8" fill="#F1F7F4" />
+        <rect x="260" y="180" width="90" height="70" rx="8" fill="#F1F7F4" />
+        <path d="M160 145h100M260 75c-40 0-50 40-60 60M260 215c-40 0-50-40-60-60" />
+        <circle cx="215" cy="145" r="7" fill="#C9603B" stroke="none" />
+      </svg>
+    </div>
+    <div class="text">
+      <ul class="s-points">
+        <li><b>分组</b>：对照组、CSF1R 单药、联合组，各 n=12</li>
+        <li><b>终点</b>：微血管密度、VEGF-A 水平、CD8⁺ 浸润比例</li>
+        <li><b>统计</b>：单因素方差分析，事后 Tukey 检验</li>
+      </ul>
+    </div>
+  </main>
+
+  <footer class="s-footer f-meta">
+    <div class="f-left">PromptAtlas · 学术汇报模板</div>
+    <div class="f-page">02 / 12</div>
+  </footer>
+</section>
+
+<!-- ③ 三列卡片 · 圆点页头 · 参考文献页脚 -->
+<section class="slide" id="s3">
+  <header class="s-header deco-dot">
+    <div class="s-title-block">
+      <div class="s-kicker">03 / 主要发现</div>
+      <h1 class="s-title">三个层面的微环境重塑</h1>
+    </div>
+  </header>
+
+  <main class="s-main m-cards-3">
+    <article class="card-3">
+      <div class="c-num">FINDING 01</div>
+      <h3>血管生成</h3>
+      <p>VEGF-A 分泌量在联合组下降 62%，微血管密度同步降低。</p>
+    </article>
+    <article class="card-3">
+      <div class="c-num">FINDING 02</div>
+      <h3>免疫浸润</h3>
+      <p>CD8⁺ T 细胞比例恢复至对照组的 1.8 倍，IFN-γ 上升。</p>
+    </article>
+    <article class="card-3">
+      <div class="c-num">FINDING 03</div>
+      <h3>基质降解</h3>
+      <p>MMP-9 活性下降 45%，基底膜完整性明显改善。</p>
+    </article>
+  </main>
+
+  <footer class="s-footer f-ref">
+    <div class="f-left">1. Cassetta L, Pollard JW. Nat Rev Cancer, 2018. 2. Lin EY, et al. Cancer Res, 2006.</div>
+    <div class="f-page">03 / 12</div>
+  </footer>
+</section>
+
+</body>
+</html>

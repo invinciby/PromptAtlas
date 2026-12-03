@@ -11,7 +11,10 @@
     "prebuild": "pnpm sync:static",
     "build": "vinext build",
     "start": "wrangler dev --config dist/server/wrangler.json",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "check:prompts": "node scripts/check-prompts.mjs",
+    "check:styles": "node scripts/check-style-packs.mjs",
+    "verify:deck": "node scripts/verify-deck-flow.mjs"
   },
   "dependencies": {
     "react": "19.2.6",

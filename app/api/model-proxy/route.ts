@@ -66,10 +66,16 @@ function anthropicBody(body: Record<string, unknown>) {
   return { model: body.model, max_tokens: Number(body.max_tokens) || 4096, system: system || undefined, messages };
 }
 
-async function upstreamError(upstream: Response) {
+async function upstreamError(upstream: Response, target?: URL) {
   const payload = await upstream.json().catch(() => null) as Record<string, unknown> | null;
   const nested = payload?.error as Record<string, unknown> | undefined;
-  return Response.json({ error: { message: String(nested?.message || payload?.message || `模型服务返回 ${upstream.status}`), providerStatus: upstream.status } }, { status: upstream.status, headers: { 'Cache-Control': 'no-store' } });
+  return Response.json({
+    error: {
+      message: String(nested?.message || payload?.message || `模型服务返回 ${upstream.status}`),
+      providerStatus: upstream.status,
+      upstream: target ? `${target.origin}${target.pathname}` : undefined
+    }
+  }, { status: upstream.status, headers: { 'Cache-Control': 'no-store' } });
 }
 
 export async function POST(request: Request) {
@@ -97,7 +103,7 @@ export async function POST(request: Request) {
       const startedAt = Date.now();
       const upstream = await fetch(modelsTarget, { method: 'GET', redirect: 'manual', headers: headersFor(provider, input.apiKey), signal: AbortSignal.timeout(20_000) });
       const latencyMs = Date.now() - startedAt;
-      if (!upstream.ok) return upstreamError(upstream);
+      if (!upstream.ok) return upstreamError(upstream, modelsTarget);
       const payload = await upstream.json().catch(() => ({})) as Record<string, unknown>;
       const rows = Array.isArray(payload.data) ? payload.data as Array<Record<string, unknown>> : [];
       const modelIds = rows.map(row => String(row.id || '')).filter(Boolean);
@@ -129,7 +135,7 @@ export async function POST(request: Request) {
     if (upstream.status >= 300 && upstream.status < 400) {
       return Response.json({ error: { message: '模型服务返回了重定向，请直接填写最终的 HTTPS API 地址' } }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
     }
-    if (!upstream.ok) return upstreamError(upstream);
+    if (!upstream.ok) return upstreamError(upstream, target);
 
     if (provider === 'anthropic' && input.path === '/chat/completions') {
       const payload = await upstream.json() as Record<string, unknown>;
@@ -146,7 +152,15 @@ export async function POST(request: Request) {
     const headers = new Headers({ 'Content-Type': upstream.headers.get('Content-Type') || 'application/json', 'Cache-Control': 'no-store' });
     return new Response(upstream.body, { status: upstream.status, headers });
   } catch (error) {
-    console.error('model proxy request failed', error instanceof Error ? error.message : 'unknown');
-    return Response.json({ error: { message: '无法连接模型服务，请检查 Base URL、模型供应商或中转站状态' } }, { status: 502 });
+    const name = error instanceof Error ? error.name : 'unknown';
+    const cause = error instanceof Error && error.cause instanceof Error ? error.cause.message : '';
+    const reason = error instanceof Error ? error.message : 'unknown';
+    console.error('model proxy request failed', name, reason, cause);
+    const timeout = name === 'TimeoutError' || name === 'AbortError';
+    const message = timeout
+      ? '模型服务响应超时（超过 120 秒），可能是单次生成内容过长或中转站过慢'
+      : '无法连接模型服务，请检查 Base URL、模型供应商或中转站状态';
+    const upstreamUrl = (() => { try { const t = endpoint(base, provider, input.path); return t.origin + t.pathname; } catch { return undefined; } })();
+    return Response.json({ error: { message, kind: timeout ? 'timeout' : 'network', detail: [name, cause || reason].filter(Boolean).join(' · '), upstream: upstreamUrl } }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
   }
 }

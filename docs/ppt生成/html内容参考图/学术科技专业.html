@@ -1,0 +1,1009 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>待填充</title>
+<style>
+:root{--k:1;--navy:#1f3a8a;--blue:#2c5fc4;--blue2:#4a86e8;--lb:#eaf1fb;--lb2:#d6e4f7;--red:#c00000;--org:#c55a11;--orgl:#fbe3d3;--ink:#1a1a1a;--ink2:#333;--ink3:#666}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#3a3f47;font-family:"微软雅黑","Microsoft YaHei",sans-serif;color:var(--ink);overflow:hidden}
+.deck{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform:translate(-50%,-50%) scale(var(--k))}
+.slide{position:absolute;inset:0;background:#fff;display:none;overflow:hidden}
+.slide.on{display:block}
+.tt{position:absolute;left:0;top:18px;right:0;height:54px;display:flex;align-items:center}
+.tt::before{content:"";width:12px;height:42px;background:var(--navy);margin:0 18px 0 22px;flex:0 0 auto}
+.tt h1{font-size:31px;font-weight:800;color:var(--navy);letter-spacing:.5px;white-space:nowrap}
+.tl{position:absolute;left:22px;right:22px;top:76px;height:3px;background:linear-gradient(90deg,var(--navy),var(--blue2) 60%,#cfe0fa)}
+.pn{position:absolute;right:24px;bottom:10px;font-family:"Times New Roman";font-size:17px;color:#888}
+.body{position:absolute;left:58px;right:58px;top:92px;bottom:24px}
+.lead{background:linear-gradient(180deg,#f3f6fb,#e9eef6);border-left:7px solid var(--navy);box-shadow:0 2px 6px rgba(0,0,0,.16);padding:11px 18px;font-size:19px;line-height:1.6;font-weight:700;color:#111}
+.lead.o{border-left-color:#e07b39;background:linear-gradient(180deg,#fdf6f1,#f8ece3)}
+.lead em{font-style:normal;color:var(--red)}
+.concl{position:absolute;left:0;right:0;bottom:0;background:#f2f2f2;border-left:4px solid var(--red);padding:8px 14px;font-size:17.5px;line-height:1.55;color:var(--red)}
+.concl.box{background:#fff;border:2px solid #d9d9d9;border-left:4px solid var(--red);color:#111}
+.concl b{color:var(--red)}
+.h{display:flex;align-items:center;gap:8px;color:var(--red);font-weight:800;font-size:20px;margin-top:10px}
+.h::before{content:"";width:14px;height:14px;border:3px solid var(--red);flex:0 0 auto}
+.h span{color:#111;font-weight:700}
+ul.d{padding-left:48px;font-size:17px;line-height:1.6;color:var(--ink2)}
+ul.d li{margin-top:3px}
+ul.d b{color:#111}
+.pb{border:1.5px dashed #6d8fd0;border-radius:6px;padding:10px 12px}
+.pa{border:1.5px solid #b8c7e3;border-radius:6px;background:#fff}
+.ph{color:#fff;font-weight:800;text-align:center;font-size:18.5px;padding:5px;border-radius:4px;background:var(--blue2)}
+.ph.g{background:#8c8c8c}.ph.n{background:var(--navy)}.ph.m{background:#5b7fc7}
+.chip{border:1.5px solid #d0d0d0;border-radius:6px;padding:4px 10px;font-size:15.5px;font-weight:700;background:#fff;box-shadow:0 2px 3px rgba(0,0,0,.12);margin-top:8px}
+.chip.b{border-color:#bcd3f5;background:#e8f1fd;color:var(--navy)}
+.cap{text-align:center;font-weight:800;font-size:15px;margin-top:4px}
+img.fig{display:block;max-width:100%;max-height:100%;object-fit:contain;margin:0 auto}
+.fbox{border:1.5px solid #d6dbe4;border-radius:8px;padding:6px;display:flex;align-items:center;justify-content:center}
+.prob{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center;border:1.5px solid #b8c7e3;border-radius:6px;padding:9px 14px}
+.prob .k{background:var(--orgl);color:var(--org);font-size:21px;text-align:center;padding:9px 0;border-radius:4px;line-height:1.3}
+.prob .v{color:var(--org);font-size:17px;line-height:1.7}
+table.tb{width:100%;border-collapse:collapse;font-size:16px}
+table.tb th{background:var(--navy);color:#fff;font-weight:700;padding:8px 10px;border:1px solid #fff;text-align:center}
+table.tb td{padding:8px 10px;border:1px solid #c9d6ea;line-height:1.5;vertical-align:middle;color:var(--ink2)}
+table.tb tr:nth-child(even) td{background:#f3f7fd}
+table.tb td.k{font-weight:800;color:var(--navy);text-align:center;background:var(--lb)!important}
+table.tb tr.hl td{background:#fdf1e8!important}
+.st{border:1.5px solid #b8c7e3;border-radius:6px;background:#fff;display:flex;flex-direction:column;overflow:hidden}
+.st>.sh{background:var(--navy);color:#fff;font-weight:800;font-size:16px;padding:6px 10px;display:flex;justify-content:space-between;align-items:center}
+.st>.sh i{font-style:normal;font-weight:400;font-size:13px;opacity:.9}
+.st>.sh .no{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--navy);font-size:13px;margin-right:7px}
+.st.b>.sh{background:var(--blue)}
+.sb{padding:8px 9px;display:flex;flex-direction:column;gap:7px;flex:1}
+.blk{border:1px solid #bcd3f5;background:#e8f1fd;border-radius:5px;padding:5px 9px}
+.blk b{display:block;font-size:15px;color:#111}
+.blk span{display:block;font-size:13.5px;color:var(--ink2);line-height:1.45}
+.blk.w{background:#fff;border-color:#c9d6ea}
+.blk.o{background:#fdf1e8;border-color:#f0c9a8}
+.blk.o b{color:var(--org)}
+.tag{display:inline-block;background:var(--orgl);color:var(--org);font-weight:800;border-radius:5px;padding:3px 12px;font-size:16px}
+.c2{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--navy)}
+.c1{display:inline-block;width:14px;height:14px;border-radius:50%;background:linear-gradient(90deg,var(--navy) 50%,#fff 50%);border:1.5px solid var(--navy)}
+.c0{display:inline-block;width:14px;height:14px;border-radius:50%;border:1.5px solid #b9c1cc}
+.cx{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--red)}
+table.mx{width:100%;border-collapse:collapse;font-size:15px;text-align:center}
+table.mx th{background:var(--navy);color:#fff;padding:6px 4px;border:1px solid #fff;font-size:14.5px;line-height:1.3}
+table.mx th.m{background:var(--blue)}
+table.mx td{padding:8px 4px;border:1px solid #d3dcea}
+table.mx td.l{text-align:left;font-weight:700;color:#111;padding-left:8px}
+table.mx td.l small{display:block;font-weight:400;color:var(--ink3);font-size:12.5px}
+table.mx tr.me td{background:#fdf1e8}
+/* 时间轴 */
+.tlx{position:relative;margin-top:16px}
+.tlx .ln{position:absolute;left:0;right:0;top:44px;height:4px;background:var(--navy)}
+.tlx .nodes{display:grid;gap:12px;position:relative}
+.tlx .nd{text-align:center}
+.tlx .dt{font-weight:800;color:var(--navy);font-size:17px;height:30px}
+.tlx .dot{width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid var(--navy);margin:4px auto 10px}
+.tlx .cd{border:1.5px solid #b8c7e3;border-radius:6px;background:#fff;padding:8px 10px;text-align:left;min-height:190px}
+.tlx .cd b{display:block;color:var(--navy);font-size:16.5px;margin-bottom:4px}
+.tlx .cd p{font-size:14.5px;line-height:1.55;color:var(--ink2)}
+/* 封面与提纲 */
+.cv{position:absolute;inset:0;background:linear-gradient(135deg,#0f2a6b 0%,#1f3a8a 45%,#2c5fc4 100%)}
+.cv .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:40px 40px}
+.cv .card{position:absolute;left:90px;right:90px;top:150px;background:rgba(255,255,255,.96);border-radius:6px;padding:44px 50px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.cv .card .t1{font-size:40px;font-weight:900;color:var(--navy);line-height:1.4}
+.cv .card .t2{font-size:30px;font-weight:800;color:var(--red);margin-top:12px}
+.cv .card .ln{height:5px;width:220px;background:var(--red);margin:20px 0}
+.cv .card .m{font-size:20px;color:#333;line-height:1.8}
+.toc{position:absolute;inset:0}
+.toc .l{position:absolute;left:0;top:0;bottom:0;width:300px;background:linear-gradient(180deg,#1f3a8a,#2c5fc4);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.toc .l b{font-size:54px;letter-spacing:8px;writing-mode:vertical-rl;font-weight:900}
+.toc .l small{font-size:18px;letter-spacing:6px;opacity:.6;margin-top:14px}
+.toc .r{position:absolute;left:380px;right:90px;top:130px;display:flex;flex-direction:column;gap:30px}
+.toc .it{display:flex;align-items:center;gap:22px;background:var(--navy);color:#fff;padding:18px 26px;border-radius:4px;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+.toc .it span{font-size:40px;font-weight:900;font-family:"Times New Roman"}
+.toc .it div{font-size:30px;font-weight:800}
+.toc .it small{display:block;font-size:16px;font-weight:400;opacity:.85;margin-top:4px}
+.nav{position:fixed;left:12px;bottom:10px;color:#cfd5de;font-size:12px}
+body.grid{overflow:auto}
+body.grid .deck{position:static;transform:none;width:auto;height:auto;display:grid;grid-template-columns:repeat(4,320px);gap:12px;padding:16px;justify-content:center}
+body.grid .slide{display:block;position:relative;width:1280px;height:720px;transform:scale(.25);transform-origin:0 0;margin:0 -960px -540px 0;cursor:pointer}
+
+.tlx .cd{border:1.5px solid #b8c7e3;border-radius:6px;background:#fff;padding:12px 12px;text-align:left;min-height:300px}
+.tlx .cd b{display:block;color:var(--navy);font-size:19px;margin-bottom:8px}
+.tlx .cd p{font-size:16.5px;line-height:1.75;color:var(--ink2)}
+.blk b{display:block;font-size:16px;color:#111}
+.blk span{display:block;font-size:14.5px;color:var(--ink2);line-height:1.55;margin-top:2px}
+.sb{padding:10px 10px;display:flex;flex-direction:column;gap:9px;flex:1}
+.tx{font-size:14.5px;line-height:1.65;color:#333}
+.ex{background:#f6f8fc;border-left:3px solid var(--blue);padding:6px 9px;font-size:13.5px;line-height:1.6;color:#333}
+.ex b{display:block;color:var(--blue);font-size:13.5px}
+.gl{display:grid;grid-template-columns:52px 1fr 92px;align-items:center;gap:12px;border:1.5px solid #b8c7e3;border-radius:6px;padding:10px 12px;background:#fff;flex:1}
+.gl .gn{width:44px;height:44px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:900}
+.gl.b .gn{background:var(--blue)}
+.gl b{font-size:17.5px;color:#111}.gl p{font-size:14.5px;line-height:1.55;color:#444;margin-top:3px}
+.gl i{font-style:normal;background:var(--orgl);color:var(--org);font-weight:800;font-size:14px;border-radius:4px;padding:4px 6px;text-align:center}
+.qb{border:1.5px solid #e0b28f;background:#fdf6f1;border-radius:6px;padding:8px 12px;font-size:15.5px;line-height:1.5;color:#222}
+.qb b{color:var(--org);margin-right:8px}.qb i{display:block;font-style:normal;font-size:13px;color:#888;margin-top:2px}
+.ob{border:2px solid var(--navy);background:var(--lb);border-radius:6px;padding:8px 12px;text-align:center;font-size:15.5px;font-weight:800;color:var(--navy)}
+.ob.b{border-color:var(--blue);background:#fff;color:var(--blue)}
+.dm{border:1.5px solid #bcd3f5;background:#e8f1fd;border-radius:6px;padding:6px 8px;text-align:center;font-size:13.5px;color:#444}
+.dm b{display:block;color:var(--navy);font-size:15.5px}
+.ly{display:grid;grid-template-columns:118px 1fr;gap:8px}
+.lh{background:var(--navy);color:#fff;font-weight:800;border-radius:5px;display:grid;place-items:center;text-align:center;font-size:16px;line-height:1.4}
+.lh.b{background:var(--blue)}
+.lg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.lg .blk{padding:9px 10px}
+.flw{display:flex;align-items:center;gap:6px;margin-top:10px}
+.flw span{flex:1;background:var(--lb);border:1px solid #bcd3f5;border-radius:5px;padding:7px 4px;text-align:center;font-size:14.5px;font-weight:800;color:var(--navy)}
+.flw span.o{background:var(--orgl);border-color:#f0c9a8;color:var(--org)}
+.flw i{font-style:normal;color:var(--navy);font-weight:900}
+.sp{display:flex;align-items:center;gap:0}
+.sp span{flex:1;text-align:center;font-size:13px;padding-top:24px;position:relative;color:#333}
+.sp span::before{content:"";position:absolute;top:2px;left:50%;transform:translateX(-50%);width:18px;height:18px;border-radius:50%;border:3px solid #b9c1cc;background:#fff;z-index:1}
+.sp span::after{content:"";position:absolute;top:10px;left:-50%;width:100%;height:3px;background:#d0d6df}
+.sp span:first-child::after{display:none}
+.sp span.d1::before{background:var(--navy);border-color:var(--navy)}
+.sp span.d1::after{background:var(--navy)}
+.sp span.d2::before{background:linear-gradient(90deg,var(--org) 50%,#fff 50%);border-color:var(--org)}
+.sp span.d2::after{background:var(--navy)}
+.sp span.d1,.sp span.d2{font-weight:800;color:#111}
+i.lg1,i.lg2,i.lg0{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px}
+i.lg1{background:var(--navy)}i.lg2{background:linear-gradient(90deg,var(--org) 50%,#fff 50%);border:2px solid var(--org)}i.lg0{border:2px solid #b9c1cc}
+.pg3{display:grid;grid-template-columns:380px 1fr 300px;gap:12px;margin-top:10px;height:430px}
+.pc{border:1.5px solid #b8c7e3;border-radius:6px;padding:10px 12px;background:#fff;display:flex;flex-direction:column}
+.pc.mid{align-items:center;justify-content:center;background:#fbfcfe}
+.tk{display:grid;grid-template-columns:30px 1fr;gap:10px;margin-top:9px;align-items:start}
+.tk>span{width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:900;font-size:15px}
+.tk b{font-size:16px;color:#111}.tk p{font-size:14px;line-height:1.55;color:#444;margin-top:2px}
+.gq{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;width:100%;border:1.5px solid #bcd3f5;background:#f3f7fd;border-radius:6px;padding:8px 12px;margin-top:8px}
+.gq .gv{font-size:30px;font-weight:900;color:var(--navy);text-align:center;font-family:"Times New Roman"}
+.gq b{display:block;font-size:16px;color:#111}.gq span{font-size:13.5px;color:#555}
+.gq.o{background:#fdf1e8;border-color:#f0c9a8}.gq.o .gv{color:var(--org)}
+.gantt{margin-top:12px;border:1.5px solid #b8c7e3;border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:9px}
+.gh,.gr{display:grid;grid-template-columns:210px repeat(12,1fr);gap:4px;align-items:center}
+.gh span{text-align:center;font-weight:800;color:var(--navy);font-size:14px;border-bottom:2px solid var(--navy);padding-bottom:4px}
+.gk{font-weight:800;color:#111;font-size:15.5px}
+.gr{min-height:60px;background:#f8fafd;border-radius:4px}
+.gb{background:var(--blue);color:#fff;border-radius:4px;padding:8px 8px;font-size:13.5px;font-weight:700;text-align:center;line-height:1.35}
+.gb.n{background:var(--navy)}.gb.o{background:#e07b39}
+.gm{background:var(--orgl);color:var(--org);border:1.5px solid #e0b28f;border-radius:16px;padding:6px 6px;font-size:13px;font-weight:800;text-align:center}
+
+.blank-image{display:grid;place-items:center;align-self:center;width:100%;min-height:2em;color:#687389;font-size:15px;font-weight:600;text-align:center}
+</style>
+</head>
+<body>
+<div class="deck">
+<section class="slide">
+  <div class="cv"><div class="grid"></div>
+    <div class="card">
+      <div class="t1">待填充<br>待填充</div>
+      <div class="t2">待填充</div>
+      <div class="ln"></div>
+      <div class="m">待填充<br>待填充</div>
+    </div></div>
+</section>
+
+<section class="slide">
+  <div class="toc"><div class="l"><b>xxxxx</b><small>xxxxx</small></div>
+    <div class="r">
+      <div class="it"><span>xxxxx</span><div>xxxxx<small>xxxxx</small></div></div>
+      <div class="it" style="background:var(--blue)"><span>xxxxx</span><div>xxxxx<small>xxxxx</small></div></div>
+      <div class="it" style="background:#5b7fc7"><span>xxxxx</span><div>待填充<small>xxxxx</small></div></div>
+    </div></div>
+  
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <div style="display:grid;grid-template-columns:560px 1fr;gap:22px">
+      <table class="tb" style="font-size:17px">
+        <tr><td class="k" style="width:130px">xxxxx</td><td>xxxxx</td></tr>
+        <tr><td class="k">xxxxx</td><td>xxxxx</td></tr>
+        <tr><td class="k">xxxxx</td><td>xxxxx</td></tr>
+        <tr><td class="k">xxxxx</td><td>xxxxx</td></tr>
+        <tr><td class="k">xxxxx</td><td>xxxxx</td></tr>
+        <tr><td class="k">xxxxx</td><td>xxxxx</td></tr>
+        <tr><td class="k">xxxxx</td><td>xxxxx</td></tr>
+      </table>
+      <div>
+        <div class="lead" style="font-size:18px">待填充<em>待填充</em>待填充<em>待填充</em>xxxxx</div>
+        <div class="h">xxxxx</div><ul class="d"><li>待填充</li></ul>
+        <div class="h">xxxxx</div><ul class="d"><li>待填充</li></ul>
+        <div class="h">xxxxx</div><ul class="d"><li>待填充</li></ul>
+      </div>
+    </div>
+    <div class="concl">待填充<b>待填充</b>xxxxx</div>
+  </div>
+  
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <div class="lead">待填充<em>待填充</em>待填充<em>xxxxx</em>待填充</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:10px">
+      <div class="st"><div class="sh"><span><span class="no">xxxxx</span>xxxxx</span><i>待填充</i></div>
+        <div style="height:190px;padding:6px" class="fbox"><span class="blank-image" role="img" aria-label="待填充">待填充</span></div>
+        <ul class="d" style="padding:4px 10px 8px 28px;font-size:15px"><li>待填充</li><li>待填充</li></ul></div>
+      <div class="st"><div class="sh"><span><span class="no">xxxxx</span>xxxxx</span><i>待填充</i></div>
+        <div style="height:190px;padding:6px" class="fbox"><span class="blank-image" role="img" aria-label="待填充">待填充</span></div>
+        <ul class="d" style="padding:4px 10px 8px 28px;font-size:15px"><li>待填充</li><li>待填充</li></ul></div>
+      <div class="st"><div class="sh"><span><span class="no">xxxxx</span>待填充</span><i>待填充</i></div>
+        <div style="height:190px;padding:6px;display:grid;grid-template-rows:1fr 1fr;gap:4px" class="fbox"><span class="blank-image" role="img" aria-label="待填充">待填充</span><span class="blank-image" role="img" aria-label="待填充">待填充</span></div>
+        <ul class="d" style="padding:4px 10px 8px 28px;font-size:15px"><li>待填充</li><li>待填充</li></ul></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr) 40px 230px;gap:8px;margin-top:10px;align-items:stretch">
+      <div class="blk"><b>xxxxx</b><span>待填充</span></div>
+      <div class="blk"><b>xxxxx</b><span>待填充</span></div>
+      <div class="blk"><b>xxxxx</b><span>待填充</span></div>
+      <div class="blk"><b>xxxxx</b><span>待填充</span></div>
+      <svg width="40" height="58"><path d="M4,29 L30,29" stroke="#c00000" stroke-width="3"/><path d="M24,21 L36,29 L24,37z" fill="#c00000"/></svg>
+      <div class="blk o" style="display:flex;flex-direction:column;justify-content:center"><b>xxxxx</b><span>待填充</span></div>
+    </div>
+    <div class="concl">待填充<b>待填充</b>待填充</div>
+  </div>
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <div class="lead">待填充<em>待填充</em>待填充<em>待填充</em>xxxxx</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px">
+      <div class="pb"><div class="ph g">xxxxx</div>
+        <div style="font-weight:800;margin-top:8px;font-size:17px">待填充</div>
+        <div class="chip">待填充</div><div class="chip">待填充</div><div class="chip">待填充</div>
+        <div style="margin-top:9px;font-size:15.5px;font-weight:700">待填充</div></div>
+      <div class="pb"><div class="ph m">xxxxx</div>
+        <div style="font-weight:800;margin-top:8px;font-size:17px;color:var(--navy)">待填充</div>
+        <div class="chip b">待填充</div><div class="chip b">待填充</div><div class="chip b">待填充</div><div class="chip b">待填充</div>
+        <div style="margin-top:9px;font-size:15.5px;font-weight:700;color:var(--navy)">待填充</div></div>
+      <div class="pb"><div class="ph">xxxxx</div>
+        <div style="font-weight:800;margin-top:8px;font-size:17px;color:var(--navy)">待填充</div>
+        <div class="chip b">待填充</div><div class="chip b">待填充</div><div class="chip b">待填充</div><div class="chip b">待填充</div>
+        <div style="margin-top:9px;font-size:15.5px;font-weight:700;color:var(--navy)">待填充</div></div>
+    </div>
+    <div class="prob" style="margin-top:12px"><div class="k">xxxxx<br>xxxxx</div><div class="v">待填充<br>待填充<br>待填充</div></div>
+    <div class="concl">待填充<b>待填充</b>待填充</div>
+  </div>
+  
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <div style="display:grid;grid-template-columns:770px 1fr;gap:18px">
+      <div>
+        <table class="mx">
+          <tr><th rowspan="2" style="width:170px">xxxxx</th><th colspan="5">xxxxx</th><th colspan="2" class="m">待填充</th></tr>
+          <tr><th>xxxxx</th><th>xxxxx</th><th>xxxxx</th><th>xxxxx</th><th>xxxxx</th><th class="m">待填充</th><th class="m">待填充</th></tr>
+          <tr><td class="l">xxxxx<small>xxxxx</small></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td></tr>
+          <tr><td class="l">xxxxx<small>xxxxx</small></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td></tr>
+          <tr><td class="l">xxxxx<small>xxxxx</small></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td></tr>
+          <tr><td class="l">xxxxx<small>xxxxx</small></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td></tr>
+          <tr><td class="l">xxxxx<small>xxxxx</small></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td></tr>
+          <tr><td class="l">xxxxx<small>xxxxx</small></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td></tr>
+          <tr><td class="l">xxxxx<small>xxxxx</small></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td></tr>
+          <tr class="me"><td class="l" style="color:var(--red)">xxxxx<small>xxxxx</small></td><td><i class="cx"></i></td><td><i class="cx"></i></td><td><i class="cx"></i></td><td><i class="cx"></i></td><td><i class="cx"></i></td><td><i class="cx"></i></td><td><i class="cx"></i></td></tr>
+        </table>
+        <div style="font-size:13.5px;color:var(--ink3);margin-top:5px"><i class="c2" style="width:11px;height:11px"></i> xxxxx　<i class="c1" style="width:11px;height:11px"></i> xxxxx　<i class="c0" style="width:11px;height:11px"></i> 待填充</div>
+      </div>
+      <div>
+        <div class="h" style="margin-top:0">待填充</div>
+        <div class="blk" style="margin-top:8px"><b>待填充</b><span>待填充</span></div>
+        <div class="blk" style="margin-top:8px"><b>待填充</b><span>待填充</span></div>
+        <div class="blk" style="margin-top:8px"><b>待填充</b><span>待填充</span></div>
+        <div class="blk o" style="margin-top:8px"><b>待填充</b><span>待填充</span></div><div class="h" style="margin-top:10px">xxxxx</div><ul class="d" style="padding-left:26px;font-size:14.5px"><li>待填充</li><li>待填充</li><li>待填充</li></ul>
+      </div>
+    </div>
+    <div class="concl">待填充<b>待填充</b>待填充</div>
+  </div>
+  
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <div class="lead">待填充<em>待填充</em>待填充<em>待填充</em>待填充</div>
+    <div style="display:grid;grid-template-columns:600px 1fr;gap:16px;margin-top:10px;height:452px">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="gl"><span class="gn">xxxxx</span><div><b>待填充</b><p>待填充</p></div><i>xxxxx</i></div>
+        <div class="gl"><span class="gn">xxxxx</span><div><b>待填充</b><p>待填充</p></div><i>xxxxx</i></div>
+        <div class="gl"><span class="gn">xxxxx</span><div><b>待填充</b><p>待填充</p></div><i>xxxxx</i></div>
+        <div class="gl b"><span class="gn">xxxxx</span><div><b>待填充</b><p>待填充</p></div><i>xxxxx</i></div>
+      </div>
+      <div style="display:flex;flex-direction:column"><div class="fbox" style="flex:1"><span class="blank-image" role="img" aria-label="待填充">待填充</span></div><div class="cap">待填充</div></div>
+    </div>
+    <div class="concl">待填充<b>xxxxx</b>待填充<b>xxxxx</b>待填充</div>
+  </div>
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px">
+      <div class="qb"><b>xxxxx</b>待填充<i>待填充</i></div>
+      <div class="qb"><b>xxxxx</b>待填充<i>xxxxx</i></div>
+      <div class="qb"><b>xxxxx</b>待填充<i>xxxxx</i></div>
+    </div>
+    <svg width="1164" height="26"><g fill="#1f3a8a"><path d="M190,2 L190,16 L182,16 L194,25 L206,16 L198,16 L198,2z"/><path d="M482,2 L482,16 L474,16 L486,25 L498,16 L490,16 L490,2z"/><path d="M771,2 L771,16 L763,16 L775,25 L787,16 L779,16 L779,2z"/><path d="M1060,2 L1060,16 L1052,16 L1064,25 L1076,16 L1068,16 L1068,2z"/></g></svg>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;height:300px">
+      <div class="st"><div class="sh"><span><span class="no">xxxxx</span>xxxxx</span><i>xxxxx</i></div><div class="sb"><b style="font-size:15.5px;color:#111">待填充</b><div class="tx">待填充</div><svg width="250" height="62" viewBox="0 0 250 62" style="margin-top:auto"><defs><marker id="mm" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0L7,3.5L0,7z" fill="#1f3a8a"/></marker></defs><g font-size="11.5" text-anchor="middle"><rect x="2" y="2" width="70" height="16" rx="3" fill="#e8f1fd" stroke="#2c5fc4"/><text x="37" y="14">xxxxx</text><rect x="2" y="23" width="70" height="16" rx="3" fill="#e8f1fd" stroke="#2c5fc4"/><text x="37" y="35">xxxxx</text><rect x="2" y="44" width="70" height="16" rx="3" fill="#e8f1fd" stroke="#2c5fc4"/><text x="37" y="56">xxxxx</text><path d="M74,10 L118,28 M74,31 L118,31 M74,52 L118,34" stroke="#1f3a8a" stroke-width="1.5" fill="none" marker-end="url(#mm)"/><rect x="122" y="16" width="124" height="30" rx="4" fill="#1f3a8a"/><text x="184" y="36" fill="#fff" font-weight="700" font-size="13">xxxxx</text></g></svg></div></div>
+      <div class="st"><div class="sh"><span><span class="no">xxxxx</span>xxxxx</span><i>xxxxx</i></div><div class="sb"><b style="font-size:15.5px;color:#111">待填充</b><div class="tx">待填充</div><svg width="250" height="62" viewBox="0 0 250 62" style="margin-top:auto"><g font-size="11.5" text-anchor="middle"><line x1="4" y1="56" x2="246" y2="56" stroke="#999"/><rect x="14" y="14" width="34" height="42" fill="#1f3a8a"/><rect x="62" y="24" width="34" height="32" fill="#2c5fc4"/><rect x="110" y="8" width="34" height="48" fill="#1f3a8a"/><rect x="158" y="30" width="34" height="26" fill="#2c5fc4"/><rect x="206" y="18" width="34" height="38" fill="#c55a11"/><g fill="#fff" font-weight="700"><text x="31" y="50">xx</text><text x="79" y="50">xx</text><text x="127" y="50">xx</text><text x="175" y="50">xx</text><text x="223" y="50">xx</text></g></g></svg></div></div>
+      <div class="st"><div class="sh"><span><span class="no">xxxxx</span>xxxxx</span><i>xxxxx</i></div><div class="sb"><b style="font-size:15.5px;color:#111">待填充</b><div class="tx">待填充</div><svg width="250" height="62" viewBox="0 0 250 62" style="margin-top:auto"><defs><marker id="mr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0L7,3.5L0,7z" fill="#c00000"/></marker></defs><defs><marker id="mm" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0L7,3.5L0,7z" fill="#1f3a8a"/></marker></defs><g font-size="12" font-weight="700" text-anchor="middle" fill="#1f3a8a"><rect x="2" y="6" width="34" height="24" rx="4" fill="#e8f1fd" stroke="#2c5fc4"/><text x="19" y="23">xx</text><rect x="52" y="6" width="34" height="24" rx="4" fill="#fbe3d3" stroke="#c00000" stroke-width="2"/><text x="69" y="23" fill="#c00000">xx</text><rect x="102" y="6" width="34" height="24" rx="4" fill="#e8f1fd" stroke="#2c5fc4"/><text x="119" y="23">xx</text><rect x="152" y="6" width="34" height="24" rx="4" fill="#e8f1fd" stroke="#2c5fc4"/><text x="169" y="23">xx</text><rect x="200" y="4" width="48" height="28" rx="4" fill="#1f3a8a"/><text x="224" y="23" fill="#fff">xx</text></g><path d="M36,18 L48,18 M86,18 L98,18 M136,18 L148,18 M186,18 L196,18" stroke="#1f3a8a" stroke-width="1.5" marker-end="url(#mm)"/><path d="M69,30 C90,62 200,62 222,36" fill="none" stroke="#c00000" stroke-width="2" marker-end="url(#mr)"/></svg></div></div>
+      <div class="st b"><div class="sh"><span><span class="no">xxxxx</span>xxxxx</span><i>xxxxx</i></div><div class="sb"><b style="font-size:15.5px;color:#111">待填充</b><div class="tx">待填充</div><svg width="250" height="62" viewBox="0 0 250 62" style="margin-top:auto"><g font-size="11.5" text-anchor="middle"><rect x="2" y="2" width="246" height="17" rx="3" fill="#1f3a8a"/><text x="125" y="15" fill="#fff">xxxxx</text><rect x="2" y="22" width="246" height="17" rx="3" fill="#2c5fc4"/><text x="125" y="35" fill="#fff">xxxxx</text><rect x="2" y="42" width="80" height="17" rx="3" fill="#e8f1fd" stroke="#2c5fc4"/><text x="42" y="55">xxxxx</text><rect x="85" y="42" width="80" height="17" rx="3" fill="#e8f1fd" stroke="#2c5fc4"/><text x="125" y="55">xxxxx</text><rect x="168" y="42" width="80" height="17" rx="3" fill="#e8f1fd" stroke="#2c5fc4"/><text x="208" y="55">xxxxx</text></g></svg></div></div>
+    </div>
+    <svg width="1164" height="26"><g fill="#1f3a8a"><path d="M436,2 L436,16 L428,16 L440,25 L452,16 L444,16 L444,2z"/><path d="M1060,2 L1060,16 L1052,16 L1064,25 L1076,16 L1068,16 L1068,2z"/></g></svg>
+    <div style="display:grid;grid-template-columns:3fr 1fr;gap:12px">
+      <div class="ob">待填充</div>
+      <div class="ob b">待填充</div>
+    </div>
+    <div class="concl">待填充<b>待填充</b>待填充</div>
+  </div>
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <div class="lead">待填充<em>待填充</em>待填充<em>待填充</em>待填充</div>
+    <div style="display:grid;grid-template-columns:520px 1fr;gap:14px;margin-top:8px">
+      <svg width="520" height="408" viewBox="0 0 520 408">
+        <defs><marker id="k1" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0L9,4.5L0,9z" fill="#1f3a8a"/></marker><marker id="k2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0L9,4.5L0,9z" fill="#c55a11"/></marker><marker id="k3" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0L9,4.5L0,9z" fill="#2c5fc4"/></marker></defs>
+        
+        <rect x="6" y="4" width="508" height="96" rx="8" fill="#fdf1e8" stroke="#c55a11" stroke-dasharray="6,4"/>
+        <text x="18" y="24" font-size="14" font-weight="800" fill="#c55a11">xxxxx</text>
+        <circle cx="110" cy="62" r="26" fill="#fff" stroke="#c55a11" stroke-width="2"/><text x="110" y="67" text-anchor="middle" font-size="14">xx</text>
+        <circle cx="410" cy="62" r="26" fill="#fff" stroke="#c55a11" stroke-width="2" stroke-dasharray="4,3"/><text x="410" y="67" text-anchor="middle" font-size="14">xx</text>
+        <path d="M128,82 L210,150" stroke="#c55a11" stroke-width="2.2" marker-end="url(#k2)"/><path d="M226,150 L144,84" stroke="#c55a11" stroke-width="2.2" marker-end="url(#k2)"/>
+        <text x="148" y="128" font-size="12.5" fill="#c55a11">xxxxx</text>
+        <path d="M310,150 L392,84" stroke="#c55a11" stroke-width="2.2" stroke-dasharray="5,4" marker-end="url(#k2)"/><text x="340" y="128" font-size="12.5" fill="#c55a11">xxxxx</text>
+        
+        <rect x="150" y="150" width="220" height="150" rx="10" fill="#1f3a8a"/>
+        <text x="260" y="172" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">xxxxx</text>
+        <rect x="166" y="184" width="88" height="48" rx="5" fill="#fff"/><text x="210" y="204" text-anchor="middle" font-size="13" font-weight="800" fill="#c55a11">xxxxx</text><text x="210" y="222" text-anchor="middle" font-size="12">xxxxx</text>
+        <rect x="266" y="184" width="88" height="48" rx="5" fill="#fff"/><text x="310" y="204" text-anchor="middle" font-size="13" font-weight="800" fill="#1f3a8a">xxxxx</text><text x="310" y="222" text-anchor="middle" font-size="12">xxxxx</text>
+        <text x="260" y="256" text-anchor="middle" font-size="12.5" fill="#d6e4f7">xxxxx</text>
+        <text x="260" y="280" text-anchor="middle" font-size="12.5" fill="#d6e4f7">xxxxx</text>
+        
+        <line x1="20" y1="350" x2="500" y2="350" stroke="#2c5fc4" stroke-width="3" marker-end="url(#k3)"/>
+        <g font-size="13" text-anchor="middle" fill="#2c5fc4" font-weight="800"><circle cx="70" cy="350" r="7" fill="#fff" stroke="#2c5fc4" stroke-width="3"/><text x="70" y="376">xxxxx</text><circle cx="260" cy="350" r="7" fill="#2c5fc4"/><text x="260" y="376">xxxxx</text><circle cx="450" cy="350" r="7" fill="#fff" stroke="#2c5fc4" stroke-width="3"/><text x="450" y="376">xxxxx</text></g>
+        <path d="M78,342 C110,312 190,312 250,342" fill="none" stroke="#2c5fc4" stroke-width="2" marker-end="url(#k3)"/><path d="M268,342 C330,312 410,312 442,342" fill="none" stroke="#2c5fc4" stroke-width="2" marker-end="url(#k3)"/>
+        <line x1="260" y1="300" x2="260" y2="340" stroke="#2c5fc4" stroke-width="2" stroke-dasharray="4,3"/>
+        <text x="18" y="400" font-size="14" font-weight="800" fill="#2c5fc4">xxxxx</text>
+        <text x="350" y="322" font-size="12" fill="#2c5fc4">xxxxx</text>
+      </svg>
+      <div>
+        <table class="tb" style="font-size:14px">
+          <tr><th style="width:118px">xxxxx</th><th>xxxxx</th><th style="width:196px">xxxxx</th><th style="width:94px">xxxxx</th></tr>
+          <tr><td class="k">xxxxx<br><small style="font-weight:400;color:#555">xxxxx</small></td><td>xxxxx</td><td>xxxxx</td><td style="text-align:center"><b>xxxxx<br>xxxxx</b></td></tr>
+          <tr><td class="k">xxxxx<br><small style="font-weight:400;color:#555">xxxxx</small></td><td>xxxxx</td><td>xxxxx</td><td style="text-align:center"><b>xxxxx<br>xxxxx</b></td></tr>
+          <tr><td class="k">xxxxx<br><small style="font-weight:400;color:#555">xxxxx</small></td><td>xxxxx</td><td>xxxxx</td><td style="text-align:center"><b>xxxxx</b></td></tr>
+        </table>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+          <div class="pa" style="padding:8px 12px"><div style="font-weight:800;color:var(--red);font-size:15.5px">xxxxx</div><ul class="d" style="padding-left:20px;font-size:14px"><li>待填充</li><li>待填充</li><li>待填充</li></ul></div>
+          <div class="pa" style="padding:8px 12px"><div style="font-weight:800;color:var(--red);font-size:15.5px">待填充</div><ul class="d" style="padding-left:20px;font-size:14px"><li><b>xxxxx</b>待填充</li><li><b>xxxxx</b>待填充</li><li><b>xxxxx</b>待填充</li></ul></div>
+        </div>
+      </div>
+    </div>
+    <div class="concl">待填充<b>待填充</b>待填充</div>
+  </div>
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <table class="tb" style="font-size:17px">
+      <tr><th style="width:200px">xxxxx</th><th style="width:150px">xxxxx</th><th>xxxxx</th><th style="width:150px">xxxxx</th></tr>
+      <tr><td class="k" rowspan="3">xxxxx<br>xxxxx</td><td style="text-align:center"><b>xxxxx</b></td><td>xxxxx <b>xxxxx</b> xxxxx</td><td style="text-align:center">xxxxx</td></tr>
+      <tr><td style="text-align:center"><b>xxxxx</b></td><td>xxxxx <b>xxxxx</b> xxxxx</td><td style="text-align:center">xxxxx</td></tr>
+      <tr><td style="text-align:center"><b>xxxxx</b></td><td>xxxxx <b>xxxxx</b> xxxxx <b>xxxxx</b> xxxxx <b>xxxxx</b> xxxxx</td><td style="text-align:center">xxxxx<br>xxxxx</td></tr>
+      <tr class="hl"><td class="k">xxxxx<br>xxxxx</td><td style="text-align:center"><b>xxxxx</b></td><td>xxxxx</td><td style="text-align:center">xxxxx</td></tr>
+      <tr><td class="k">xxxxx<br>xxxxx</td><td style="text-align:center">xxxxx</td><td>xxxxx</td><td style="text-align:center">xxxxx</td></tr>
+    </table>
+    <div class="concl box">待填充<b>xxxxx</b>待填充</div>
+  </div>
+  
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <div class="lead">xxxxx<em>待填充</em>待填充</div>
+    <svg width="1164" height="420" viewBox="0 0 1164 420" style="margin-top:6px">
+      <defs><marker id="pr" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1f3a8a"/></marker></defs>
+      
+      <line x1="40" y1="44" x2="1130" y2="44" stroke="#1f3a8a" stroke-width="4" marker-end="url(#pr)"/>
+      <g font-size="14" font-weight="800" fill="#1f3a8a" text-anchor="middle">
+        <circle cx="120" cy="44" r="9" fill="#fff" stroke="#1f3a8a" stroke-width="4"/><text x="120" y="24">xxxxx</text>
+        <circle cx="360" cy="44" r="9" fill="#fff" stroke="#1f3a8a" stroke-width="4"/><text x="360" y="24">xxxxx</text>
+        <circle cx="640" cy="44" r="9" fill="#fff" stroke="#1f3a8a" stroke-width="4"/><text x="640" y="24">xxxxx</text>
+        <circle cx="920" cy="44" r="9" fill="#fff" stroke="#1f3a8a" stroke-width="4"/><text x="920" y="24">xxxxx</text>
+      </g>
+      
+      <g font-size="15" font-weight="800" text-anchor="middle" fill="#fff">
+        <rect x="40" y="70" width="350" height="34" rx="4" fill="#1f3a8a"/><text x="215" y="93">xxxxx</text>
+        <rect x="396" y="70" width="350" height="34" rx="4" fill="#2c5fc4"/><text x="571" y="93">xxxxx</text>
+        <rect x="752" y="70" width="378" height="34" rx="4" fill="#5b7fc7"/><text x="941" y="93">xxxxx</text>
+      </g>
+      
+      <g font-size="14">
+        <g transform="translate(0,122)"><rect x="40" y="0" width="1090" height="64" rx="5" fill="#f3f7fd" stroke="#c9d6ea"/><text x="56" y="26" font-weight="800" fill="#1f3a8a" font-size="15">xxxxx</text><text x="56" y="48" fill="#555">xxxxx</text>
+          <rect x="190" y="14" width="300" height="36" rx="4" fill="#fff" stroke="#2c5fc4"/><text x="340" y="37" text-anchor="middle">xxxxx</text>
+          <rect x="510" y="14" width="200" height="36" rx="4" fill="#fdf1e8" stroke="#c55a11"/><text x="610" y="37" text-anchor="middle" fill="#c55a11" font-weight="800">xxxxx</text></g>
+        <g transform="translate(0,196)"><rect x="40" y="0" width="1090" height="64" rx="5" fill="#f3f7fd" stroke="#c9d6ea"/><text x="56" y="26" font-weight="800" fill="#1f3a8a" font-size="15">xxxxx</text><text x="56" y="48" fill="#555">xxxxx</text>
+          <rect x="400" y="14" width="330" height="36" rx="4" fill="#fff" stroke="#2c5fc4"/><text x="565" y="37" text-anchor="middle">xxxxx</text>
+          <rect x="750" y="14" width="250" height="36" rx="4" fill="#fdf1e8" stroke="#c55a11"/><text x="875" y="37" text-anchor="middle" fill="#c55a11" font-weight="800">xxxxx</text></g>
+        <g transform="translate(0,270)"><rect x="40" y="0" width="1090" height="64" rx="5" fill="#f3f7fd" stroke="#c9d6ea"/><text x="56" y="26" font-weight="800" fill="#1f3a8a" font-size="15">xxxxx</text><text x="56" y="48" fill="#555">xxxxx</text>
+          <rect x="400" y="14" width="330" height="36" rx="4" fill="#fff" stroke="#2c5fc4"/><text x="565" y="37" text-anchor="middle">xxxxx</text>
+          <rect x="750" y="14" width="250" height="36" rx="4" fill="#fff" stroke="#c55a11" stroke-dasharray="5,4"/><text x="875" y="37" text-anchor="middle" fill="#c55a11" font-weight="800">xxxxx</text></g>
+        <g transform="translate(0,344)"><rect x="40" y="0" width="1090" height="64" rx="5" fill="#f3f7fd" stroke="#c9d6ea"/><text x="56" y="26" font-weight="800" fill="#1f3a8a" font-size="15">xxxxx</text><text x="56" y="48" fill="#555">xxxxx</text>
+          <rect x="300" y="14" width="300" height="36" rx="4" fill="#fff" stroke="#2c5fc4"/><text x="450" y="37" text-anchor="middle">xxxxx</text>
+          <rect x="620" y="14" width="230" height="36" rx="4" fill="#fdf1e8" stroke="#c55a11"/><text x="735" y="37" text-anchor="middle" fill="#c55a11" font-weight="800">xxxxx</text>
+          <rect x="870" y="14" width="240" height="36" rx="4" fill="#fdf1e8" stroke="#c55a11"/><text x="990" y="37" text-anchor="middle" fill="#c55a11" font-weight="800">xxxxx</text></g>
+      </g>
+    </svg>
+    <div class="concl">待填充<b>待填充</b>xxxxx</div>
+  </div>
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <div class="lead o">待填充<em>待填充</em>待填充</div>
+    <div style="display:grid;grid-template-columns:380px 1fr;gap:14px;margin-top:10px">
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <div class="h" style="margin-top:0">xxxxx</div>
+        <div class="blk w"><b>待填充</b><span>待填充</span></div>
+        <div class="blk w"><b>待填充</b><span>待填充</span></div>
+        <div class="blk w"><b>待填充</b><span>待填充</span></div>
+        <div class="h">xxxxx</div>
+        <ul class="d" style="padding-left:28px;font-size:15px"><li>待填充</li><li>待填充</li><li>待填充</li></ul>
+      </div>
+      <div style="display:flex;flex-direction:column"><div class="fbox" style="height:388px"><span class="blank-image" role="img" aria-label="待填充">待填充</span></div><div class="cap">待填充</div></div>
+    </div>
+    <div class="concl">待填充<b>待填充</b>待填充</div>
+  </div>
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <div class="lead">xxxxx<em>待填充</em>待填充</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px;height:438px">
+      <div class="st"><div class="sh"><span><span class="no">xxxxx</span>待填充</span><i>待填充</i></div>
+        <svg width="360" height="150" viewBox="0 0 352 166" style="display:block;margin:4px auto 0">
+          <defs><marker id="m1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#1f3a8a"/></marker></defs>
+          <rect x="4" y="64" width="66" height="38" rx="4" fill="#e8f1fd" stroke="#bcd3f5"/><text x="37" y="88" text-anchor="middle" font-size="13">xxxxx</text>
+          <rect x="282" y="64" width="66" height="38" rx="4" fill="#e8f1fd" stroke="#bcd3f5"/><text x="315" y="88" text-anchor="middle" font-size="13">xx</text>
+          <rect x="114" y="6" width="124" height="44" rx="4" fill="#fbe3d3" stroke="#c55a11"/><text x="176" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="#c55a11">xxxxx</text><text x="176" y="42" text-anchor="middle" font-size="12" fill="#555">xxxxx</text>
+          <rect x="114" y="116" width="124" height="46" rx="4" fill="#1f3a8a"/><text x="176" y="136" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">xxxxx</text><text x="176" y="153" text-anchor="middle" font-size="12" fill="#d6e4f7">xxxxx</text>
+          <path d="M70,76 C92,30 96,28 112,28" fill="none" stroke="#c55a11" stroke-width="1.8" marker-end="url(#m1)"/><path d="M70,90 C92,138 96,139 112,139" fill="none" stroke="#1f3a8a" stroke-width="1.8" marker-end="url(#m1)"/>
+          <path d="M238,28 C258,28 262,52 280,74" fill="none" stroke="#c55a11" stroke-width="1.8" marker-end="url(#m1)"/><path d="M238,139 C258,139 262,114 280,92" fill="none" stroke="#1f3a8a" stroke-width="1.8" marker-end="url(#m1)"/>
+          <text x="176" y="78" text-anchor="middle" font-size="11.5" fill="#c55a11">xxxxx</text><text x="176" y="96" text-anchor="middle" font-size="11.5" fill="#1f3a8a">xxxxx</text>
+        </svg>
+        <div class="sb"><div class="tx">待填充</div>
+          <div class="ex"><b>xxxxx</b>待填充</div>
+          <div class="ex" style="border-left-color:#c55a11;background:#fdf6f1"><b style="color:#c55a11">待填充</b>待填充</div><div class="blk o" style="margin-top:auto"><b>待填充</b></div></div></div>
+      <div class="st"><div class="sh"><span><span class="no">xxxxx</span>待填充</span><i>待填充</i></div>
+        <svg width="360" height="150" viewBox="0 0 352 166" style="display:block;margin:4px auto 0">
+          <defs><marker id="m2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#1f3a8a"/></marker></defs>
+          <rect x="112" y="68" width="128" height="34" rx="17" fill="#1f3a8a"/><text x="176" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">xxxxx</text>
+          <circle cx="46" cy="36" r="24" fill="#e8f1fd" stroke="#1f3a8a"/><text x="46" y="41" text-anchor="middle" font-size="13">xx</text>
+          <circle cx="306" cy="36" r="24" fill="#e8f1fd" stroke="#1f3a8a"/><text x="306" y="41" text-anchor="middle" font-size="13">xx</text>
+          <circle cx="176" cy="140" r="22" fill="#fbe3d3" stroke="#c55a11" stroke-dasharray="4,3"/><text x="176" y="145" text-anchor="middle" font-size="13" fill="#c55a11">xx</text>
+          <path d="M66,50 L114,74" stroke="#1f3a8a" stroke-width="1.8" marker-end="url(#m2)"/><path d="M286,50 L238,74" stroke="#1f3a8a" stroke-width="1.8" marker-end="url(#m2)"/>
+          <path d="M54,58 C66,118 104,140 150,140" fill="none" stroke="#c55a11" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#m2)"/><text x="40" y="122" font-size="11.5" fill="#c55a11">xxxxx</text>
+          <path d="M72,28 L278,28" stroke="#1f3a8a" stroke-width="1.8" marker-end="url(#m2)"/><text x="176" y="20" text-anchor="middle" font-size="11.5" fill="#1f3a8a">xxxxx</text>
+        </svg>
+        <div class="sb"><div class="tx">待填充</div>
+          <div class="ex"><b>xxxxx</b>待填充</div>
+          <div class="ex" style="border-left-color:#c55a11;background:#fdf6f1"><b style="color:#c55a11">待填充</b>待填充</div><div class="blk o" style="margin-top:auto"><b>待填充</b></div></div></div>
+      <div class="st"><div class="sh"><span><span class="no">xxxxx</span>待填充</span><i>xxxxx</i></div>
+        <svg width="360" height="150" viewBox="0 0 352 166" style="display:block;margin:4px auto 0">
+          <defs><marker id="m3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#1f3a8a"/></marker></defs>
+          <rect x="126" y="4" width="100" height="34" rx="4" fill="#1f3a8a"/><text x="176" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">xx</text>
+          <rect x="258" y="66" width="88" height="34" rx="4" fill="#e8f1fd" stroke="#bcd3f5"/><text x="302" y="88" text-anchor="middle" font-size="13">xxxxx</text>
+          <rect x="126" y="128" width="100" height="34" rx="4" fill="#fbe3d3" stroke="#c55a11"/><text x="176" y="150" text-anchor="middle" font-size="13" fill="#c55a11" font-weight="700">xxxxx</text>
+          <rect x="6" y="66" width="88" height="34" rx="4" fill="#e8f1fd" stroke="#bcd3f5"/><text x="50" y="88" text-anchor="middle" font-size="13">xxxxx</text>
+          <path d="M226,22 C266,22 296,42 300,62" fill="none" stroke="#1f3a8a" stroke-width="1.8" marker-end="url(#m3)"/><path d="M300,102 C296,134 266,146 230,146" fill="none" stroke="#1f3a8a" stroke-width="1.8" marker-end="url(#m3)"/>
+          <path d="M124,146 C78,146 54,130 52,104" fill="none" stroke="#1f3a8a" stroke-width="1.8" marker-end="url(#m3)"/><path d="M52,64 C54,36 88,22 122,22" fill="none" stroke="#1f3a8a" stroke-width="1.8" marker-end="url(#m3)"/>
+          <text x="176" y="78" text-anchor="middle" font-size="11.5" fill="#555">xxxxx</text><text x="176" y="96" text-anchor="middle" font-size="11.5" fill="#555">xxxxx</text>
+        </svg>
+        <div class="sb"><div class="tx">待填充</div>
+          <div class="ex"><b>xxxxx</b>待填充</div>
+          <div class="ex" style="border-left-color:#c55a11;background:#fdf6f1"><b style="color:#c55a11">待填充</b>待填充</div><div class="blk o" style="margin-top:auto"><b>待填充</b></div></div></div>
+    </div>
+    <div class="concl">xxxxx<b>待填充</b>待填充</div>
+  </div>
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <div class="lead o">待填充<em>待填充</em>待填充</div>
+    <div style="display:grid;grid-template-columns:360px 1fr;gap:14px;margin-top:10px;height:420px">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="h" style="margin-top:0">xxxxx</div>
+        <div class="blk w" style="flex:1"><b>待填充</b><span>待填充</span></div>
+        <div class="blk w" style="flex:1"><b>待填充</b><span>待填充</span></div>
+        <div class="blk w" style="flex:1"><b>待填充</b><span>待填充</span></div>
+        </div>
+      <div style="display:flex;flex-direction:column">
+        <svg width="790" height="270" viewBox="0 0 790 300">
+          <defs><marker id="c2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0L9,4.5L0,9z" fill="#1f3a8a"/></marker></defs>
+          <rect x="2" y="2" width="786" height="40" rx="6" fill="#eaf1fb" stroke="#bcd3f5"/>
+          <g font-size="14" font-weight="800" fill="#1f3a8a" text-anchor="middle"><text x="132" y="27">xxxxx</text><text x="394" y="27">xxxxx</text><text x="656" y="27">xxxxx</text></g>
+          <path d="M394,44 L394,64" stroke="#1f3a8a" stroke-width="2.4" marker-end="url(#c2)"/>
+          <g font-size="14" text-anchor="middle">
+            <rect x="2" y="70" width="176" height="150" rx="7" fill="#e8f1fd" stroke="#2c5fc4" stroke-width="1.6"/><text x="90" y="98" font-weight="800" fill="#1f3a8a" font-size="16">xxxxx</text><text x="90" y="126">xxxxx</text><text x="90" y="148">xxxxx</text><text x="90" y="170">xxxxx</text><text x="90" y="198" fill="#666" font-size="12.5">xxxxx</text>
+            <rect x="206" y="70" width="176" height="150" rx="7" fill="#e8f1fd" stroke="#2c5fc4" stroke-width="1.6"/><text x="294" y="98" font-weight="800" fill="#1f3a8a" font-size="16">xxxxx</text><text x="294" y="126">xxxxx</text><text x="294" y="148">xxxxx</text><text x="294" y="170">xxxxx</text><text x="294" y="198" fill="#666" font-size="12.5">xxxxx</text>
+            <rect x="410" y="70" width="176" height="150" rx="7" fill="#1f3a8a"/><text x="498" y="98" font-weight="800" fill="#fff" font-size="16">xxxxx</text><text x="498" y="126" fill="#d6e4f7">xxxxx</text><text x="498" y="148" fill="#d6e4f7">xxxxx</text><text x="498" y="170" fill="#d6e4f7">xxxxx</text><text x="498" y="198" fill="#9fb8e8" font-size="12.5">xxxxx</text>
+            <rect x="614" y="70" width="174" height="150" rx="7" fill="#fdf1e8" stroke="#c55a11" stroke-width="1.6"/><text x="701" y="98" font-weight="800" fill="#c55a11" font-size="16">xxxxx</text><text x="701" y="126">xxxxx</text><text x="701" y="148">xxxxx</text><text x="701" y="170">xxxxx</text><text x="701" y="198" fill="#666" font-size="12.5">xxxxx</text>
+          </g>
+          <g stroke="#1f3a8a" stroke-width="2.6"><path d="M178,145 L202,145" marker-end="url(#c2)"/><path d="M382,145 L406,145" marker-end="url(#c2)"/><path d="M586,145 L610,145" marker-end="url(#c2)"/></g>
+          <path d="M701,222 C701,286 90,286 90,226" fill="none" stroke="#c55a11" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#c2)"/><text x="394" y="282" text-anchor="middle" font-size="13.5" fill="#c55a11" font-weight="700">xxxxx</text>
+        </svg>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:6px">
+          <div class="dm"><b>xxxxx</b>待填充</div><div class="dm"><b>xxxxx</b>待填充</div><div class="dm"><b>xxxxx</b>待填充</div><div class="dm"><b>xxxxx</b>待填充</div><div class="dm"><b>xxxxx</b>待填充</div>
+        </div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><div class="blk"><b>待填充</b><span>待填充</span></div><div class="blk"><b>待填充</b><span>待填充</span></div></div>
+      </div>
+    </div>
+    <div class="concl">待填充<b>待填充</b>待填充</div>
+  </div>
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <div class="lead">xxxxx<em>待填充</em>待填充<em>待填充</em>待填充</div>
+    <div style="display:grid;grid-template-columns:700px 1fr;gap:14px;margin-top:8px">
+      <div>
+        <svg width="700" height="330" viewBox="0 0 700 330">
+          <defs><marker id="q" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0L9,4.5L0,9z" fill="#1f3a8a"/></marker></defs>
+          <rect x="10" y="26" width="480" height="168" rx="8" fill="none" stroke="#c55a11" stroke-width="1.6" stroke-dasharray="6,4"/>
+          <rect x="24" y="14" width="232" height="26" rx="13" fill="#fdf1e8" stroke="#c55a11"/><text x="140" y="32" text-anchor="middle" font-size="13.5" fill="#c55a11" font-weight="800">xxxxx<tspan baseline-shift="super" font-size="9">xx</tspan> xxxxx<tspan baseline-shift="super" font-size="9">xxxxx</tspan></text>
+          <text x="470" y="50" text-anchor="end" font-size="12.5" fill="#666">xxxxx</text>
+          <g font-size="13.5">
+            <rect x="26" y="70" width="140" height="62" rx="6" fill="#fff" stroke="#1f3a8a" stroke-width="1.8"/><text x="96" y="95" text-anchor="middle" font-weight="800" fill="#1f3a8a">xxxxx</text><text x="96" y="118" text-anchor="middle" font-size="12.5" fill="#555">xxxxx</text>
+            <rect x="184" y="70" width="140" height="62" rx="6" fill="#1f3a8a"/><text x="254" y="95" text-anchor="middle" font-weight="800" fill="#fff">xxxxx</text><text x="254" y="118" text-anchor="middle" font-size="12.5" fill="#d6e4f7">xxxxx</text>
+            <rect x="342" y="70" width="140" height="62" rx="6" fill="#fff" stroke="#1f3a8a" stroke-width="1.8"/><text x="412" y="95" text-anchor="middle" font-weight="800" fill="#1f3a8a">xxxxx</text><text x="412" y="118" text-anchor="middle" font-size="12.5" fill="#555">xxxxx</text>
+            <rect x="530" y="70" width="160" height="62" rx="6" fill="#e8f1fd" stroke="#1f3a8a" stroke-width="1.8"/><text x="610" y="95" text-anchor="middle" font-weight="800" fill="#1f3a8a">xxxxx</text><text x="610" y="118" text-anchor="middle" font-size="12.5" fill="#555">xxxxx</text>
+          </g>
+          <path d="M166,101 L180,101" stroke="#1f3a8a" stroke-width="2.4" marker-end="url(#q)"/><path d="M324,101 L338,101" stroke="#1f3a8a" stroke-width="2.4" marker-end="url(#q)"/>
+          <path d="M482,92 L526,92" stroke="#2c5fc4" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#q)"/><path d="M526,112 L486,112" stroke="#2c5fc4" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#q)"/><text x="504" y="84" text-anchor="middle" font-size="11.5" fill="#2c5fc4">xx</text>
+          <rect x="200" y="248" width="260" height="60" rx="7" fill="#1a1a1a"/><text x="330" y="273" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">xxxxx</text><text x="330" y="294" text-anchor="middle" font-size="12.5" fill="#cfd8e6">xxxxx</text>
+          <path d="M200,278 L96,278 L96,136" fill="none" stroke="#1f3a8a" stroke-width="2.2" marker-end="url(#q)"/><text x="104" y="230" font-size="13" fill="#333">xxxxx</text>
+          <path d="M412,132 L412,244" stroke="#1f3a8a" stroke-width="2.2" marker-end="url(#q)"/><text x="420" y="230" font-size="13" fill="#333">xxxxx</text>
+          <path d="M610,132 L610,278 L464,278" fill="none" stroke="#2c5fc4" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#q)"/><text x="618" y="230" font-size="13" fill="#333">xxxxx</text>
+        </svg>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px">
+          <div class="blk"><b>xxxxx</b><span>待填充</span></div>
+          <div class="blk"><b>xxxxx</b><span>待填充</span></div>
+          <div class="blk"><b>xxxxx</b><span>待填充</span></div>
+        </div>
+      </div>
+      <div>
+        <table class="tb" style="font-size:14px">
+          <tr><th style="width:70px">xxxxx</th><th>xxxxx</th><th style="width:140px">xxxxx</th></tr>
+          <tr><td style="text-align:center;font-family:Cambria Math,serif"><b>xxxxx</b></td><td>xxxxx</td><td>xxxxx</td></tr>
+          <tr><td style="text-align:center;font-family:Cambria Math,serif"><b>xxxxx</b></td><td>xxxxx</td><td>xxxxx</td></tr>
+          <tr><td style="text-align:center;font-family:Cambria Math,serif"><b>xxxxx</b></td><td>xxxxx</td><td>xxxxx</td></tr>
+          <tr><td style="text-align:center;font-family:Cambria Math,serif"><b>xxxxx</b></td><td>xxxxx</td><td>xxxxx</td></tr>
+          <tr><td style="text-align:center;font-family:Cambria Math,serif"><b>xxxxx</b></td><td>xxxxx</td><td>xxxxx</td></tr>
+          <tr><td style="text-align:center;font-family:Cambria Math,serif"><b>xxxxx</b></td><td>xxxxx</td><td>xxxxx</td></tr>
+          <tr><td style="text-align:center;font-family:Cambria Math,serif"><b>xxxxx</b></td><td>xxxxx</td><td>xxxxx</td></tr>
+        </table>
+        <div class="blk o" style="margin-top:10px"><b>待填充</b><span>待填充</span></div>
+      </div>
+    </div>
+    <div class="concl">待填充<b>待填充</b>待填充</div>
+  </div>
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <div class="lead">待填充<em>待填充</em>待填充</div>
+    <div style="display:grid;grid-template-columns:560px 1fr;gap:14px;margin-top:8px">
+      <div style="display:flex;flex-direction:column"><div class="fbox" style="height:378px"><span class="blank-image" role="img" aria-label="待填充">待填充</span></div><div class="cap">待填充</div></div>
+      <div>
+        <table class="tb" style="font-size:14px">
+          <tr><th style="width:84px">xxxxx</th><th>xxxxx</th><th>xxxxx</th><th>xxxxx</th><th style="width:96px">xxxxx</th></tr>
+          <tr><td class="k">xxxxx</td><td>xxxxx</td><td>xxxxx</td><td>xxxxx</td><td>xxxxx</td></tr>
+          <tr><td class="k">xxxxx</td><td>xxxxx</td><td>xxxxx</td><td>xxxxx</td><td>xxxxx</td></tr>
+          <tr><td class="k">xxxxx</td><td>xxxxx</td><td>xxxxx</td><td>xxxxx</td><td>xxxxx</td></tr>
+          <tr><td class="k">xxxxx</td><td>xxxxx</td><td>xxxxx</td><td>xxxxx</td><td>xxxxx</td></tr>
+          <tr><td class="k">xxxxx</td><td>xxxxx</td><td>xxxxx</td><td>xxxxx</td><td>xxxxx</td></tr>
+        </table>
+        <div class="prob" style="margin-top:10px;grid-template-columns:84px 1fr"><div class="k" style="background:var(--lb);color:var(--navy);font-size:18px">xxxxx<br>xxxxx</div><div class="v" style="color:var(--navy);font-size:15px">待填充</div></div>
+      </div>
+    </div>
+    <div class="concl">待填充<b>待填充</b>xxxxx</div>
+  </div>
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <div class="lead o">待填充<em>待填充</em>待填充</div>
+    <div style="display:grid;grid-template-columns:350px 1fr;gap:14px;margin-top:10px;height:420px">
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <div class="h" style="margin-top:0">xxxxx</div>
+        <div class="blk w"><b>待填充</b><span>待填充</span></div>
+        <div class="blk w"><b>待填充</b><span>待填充</span></div>
+        <div class="blk w"><b>待填充</b><span>待填充</span></div>
+        <div class="blk w"><b>待填充</b><span>待填充</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <svg width="800" height="210" viewBox="0 0 800 210">
+          <defs><marker id="c3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#2c5fc4"/></marker><marker id="c3r" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#c00000"/></marker><marker id="c3g" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#999"/></marker></defs>
+          <g font-size="12.5" fill="#888" text-anchor="middle"><circle cx="40" cy="22" r="15" fill="#f0f0f0" stroke="#bbb"/><text x="40" y="27">xx</text><circle cx="250" cy="22" r="15" fill="#f0f0f0" stroke="#bbb"/><text x="250" y="27">xx</text><circle cx="460" cy="22" r="15" fill="#f0f0f0" stroke="#bbb"/><text x="460" y="27">xx</text></g>
+          <g stroke="#999" stroke-width="1.4"><path d="M40,37 L40,60" marker-end="url(#c3g)"/><path d="M250,37 L250,60" marker-end="url(#c3g)"/><path d="M460,37 L460,60" marker-end="url(#c3g)"/></g>
+          <g font-size="15" font-weight="800" text-anchor="middle">
+            <g fill="#e8f1fd" stroke="#2c5fc4" stroke-width="1.6"><rect x="10" y="64" width="60" height="42" rx="6"/><rect x="115" y="64" width="60" height="42" rx="6"/><rect x="220" y="64" width="60" height="42" rx="6"/><rect x="325" y="64" width="60" height="42" rx="6"/><rect x="430" y="64" width="60" height="42" rx="6"/><rect x="535" y="64" width="60" height="42" rx="6"/><rect x="640" y="64" width="60" height="42" rx="6"/></g>
+            <text x="40" y="91" fill="#1f3a8a">xx</text><text x="145" y="91" fill="#1f3a8a">xx</text><text x="250" y="91" fill="#1f3a8a">xx</text><text x="355" y="91" fill="#1f3a8a">xx</text><text x="460" y="91" fill="#1f3a8a">xx</text><text x="565" y="91" fill="#1f3a8a">xx</text><text x="670" y="91" fill="#1f3a8a">xx</text>
+            <rect x="726" y="60" width="70" height="50" rx="6" fill="#1f3a8a"/><text x="761" y="91" fill="#fff">xx</text>
+          </g>
+          <g stroke="#2c5fc4" stroke-width="2"><path d="M70,85 L111,85" marker-end="url(#c3)"/><path d="M175,85 L216,85" marker-end="url(#c3)"/><path d="M280,85 L321,85" marker-end="url(#c3)"/><path d="M385,85 L426,85" marker-end="url(#c3)"/><path d="M490,85 L531,85" marker-end="url(#c3)"/><path d="M595,85 L636,85" marker-end="url(#c3)"/><path d="M700,85 L722,85" marker-end="url(#c3)"/></g>
+          <rect x="320" y="58" width="70" height="54" rx="9" fill="none" stroke="#c00000" stroke-width="2.6"/>
+          <path d="M355,112 C370,190 680,190 756,114" fill="none" stroke="#c00000" stroke-width="2.8" marker-end="url(#c3r)"/>
+          <text x="560" y="196" text-anchor="middle" font-size="14" fill="#c00000" font-weight="800">xxxxx</text>
+          <text x="355" y="140" text-anchor="middle" font-size="13" fill="#c00000">xxxxx</text>
+        </svg>
+        <div class="prob" style="grid-template-columns:108px 1fr;padding:8px 12px"><div class="k" style="background:var(--lb);color:var(--navy);font-size:17px">xxxxx<br>xxxxx</div><div class="v" style="color:#222;font-size:14.5px;line-height:1.6">待填充 <b>待填充</b>待填充</div></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:1">
+          <div class="blk w"><b>待填充</b><span>待填充</span></div>
+          <div class="blk w"><b>待填充</b><span>待填充</span></div>
+          <div class="blk o"><b>待填充</b><span>待填充</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="concl">待填充<b>待填充</b>待填充</div>
+  </div>
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <div class="lead">xxxxx<em>待填充</em>待填充<em>待填充</em>待填充</div>
+    <div style="height:388px;margin-top:10px;display:flex;align-items:center;justify-content:center"><span class="blank-image" role="img" aria-label="待填充">待填充</span></div>
+    <div class="cap">待填充</div>
+    <div class="concl">待填充<b>待填充</b>待填充</div>
+  </div>
+  
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <div class="lead o">待填充<em>待填充</em>待填充</div>
+    <div style="display:grid;grid-template-columns:380px 1fr;gap:14px;margin-top:10px">
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <div class="h" style="margin-top:0">xxxxx</div>
+        <div class="blk w"><b>xxxxx</b><span>待填充</span></div>
+        <div class="blk w"><b>xxxxx</b><span>待填充</span></div>
+        <div class="blk w"><b>xxxxx</b><span>待填充</span></div>
+        <div class="h">xxxxx</div>
+        <ul class="d" style="padding-left:28px;font-size:15px"><li>待填充</li><li>待填充</li><li>待填充</li></ul>
+      </div>
+      <div style="display:flex;flex-direction:column"><div class="fbox" style="height:388px"><span class="blank-image" role="img" aria-label="待填充">待填充</span></div><div class="cap">待填充</div></div>
+    </div>
+    <div class="concl">待填充<b>待填充</b>待填充</div>
+  </div>
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <div class="lead">待填充<em>待填充</em>待填充 <em>待填充</em> xxxxx</div>
+    <div style="display:grid;grid-template-columns:1fr 470px;gap:16px;margin-top:8px">
+      <div style="display:flex;flex-direction:column"><div class="fbox" style="height:388px"><span class="blank-image" role="img" aria-label="待填充">待填充</span></div><div class="cap">待填充</div></div>
+      <div>
+        <div class="h" style="margin-top:0">待填充</div><ul class="d" style="padding-left:30px;font-size:15.5px"><li>待填充</li></ul>
+        <div class="h">待填充</div><ul class="d" style="padding-left:30px;font-size:15.5px"><li>待填充</li></ul>
+        <div class="h">待填充</div><ul class="d" style="padding-left:30px;font-size:15.5px"><li>待填充</li></ul>
+        <div class="h">待填充</div><ul class="d" style="padding-left:30px;font-size:15.5px"><li>待填充</li></ul>
+      </div>
+    </div>
+    <div class="concl">待填充<b>待填充</b>待填充</div>
+  </div>
+  
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <div style="display:grid;grid-template-columns:560px 1fr;gap:16px">
+      <table class="tb" style="font-size:15.5px">
+        <tr><th style="width:120px">xxxxx</th><th style="width:110px">xxxxx</th><th>xxxxx</th></tr>
+        <tr><td class="k" rowspan="2">xxxxx<br>xxxxx</td><td><b>xxxxx</b></td><td>xxxxx</td></tr>
+        <tr><td><b>xxxxx</b></td><td>xxxxx</td></tr>
+        <tr><td class="k" rowspan="2">xxxxx<br>xxxxx</td><td><b>xxxxx</b></td><td>xxxxx</td></tr>
+        <tr><td><b>xxxxx</b></td><td>xxxxx</td></tr>
+        <tr><td class="k">xxxxx<br>xxxxx</td><td><b>xxxxx</b></td><td>xxxxx</td></tr>
+      </table>
+      <div style="display:flex;flex-direction:column"><div class="fbox" style="height:372px"><span class="blank-image" role="img" aria-label="待填充">待填充</span></div><div class="cap">待填充</div></div>
+    </div>
+    <div class="prob" style="margin-top:10px"><div class="k" style="background:var(--lb);color:var(--navy)">xxxxx<br>xxxxx</div><div class="v" style="color:var(--navy)">待填充<br>待填充</div></div>
+    <div class="concl">待填充<b>待填充</b>待填充</div>
+  </div>
+  
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <table class="mx" style="font-size:14.5px">
+      <tr><th rowspan="2" style="width:110px">xxxxx</th><th rowspan="2" style="width:200px">xxxxx</th><th colspan="2" class="m">待填充</th><th colspan="2" class="m">待填充</th><th colspan="2" class="m">待填充</th><th rowspan="2" style="width:120px">xxxxx</th></tr>
+      <tr><th class="m">待填充</th><th class="m">待填充</th><th class="m">待填充</th><th class="m">待填充</th><th class="m">待填充</th><th class="m">待填充</th></tr>
+      <tr><td class="l" rowspan="3">xxxxx</td><td class="l">xxxxx</td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td>xxxxx</td></tr>
+      <tr><td class="l">xxxxx</td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td>xxxxx</td></tr>
+      <tr><td class="l">xxxxx</td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td>xxxxx</td></tr>
+      <tr><td class="l" rowspan="3">xxxxx</td><td class="l">xxxxx</td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td>xxxxx</td></tr>
+      <tr><td class="l">xxxxx</td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td>xxxxx</td></tr>
+      <tr><td class="l">xxxxx</td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td>xxxxx</td></tr>
+      <tr><td class="l" rowspan="2">xxxxx</td><td class="l">xxxxx</td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td>xxxxx</td></tr>
+      <tr><td class="l">xxxxx</td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td>xxxxx</td></tr>
+      <tr><td class="l" rowspan="2">xxxxx</td><td class="l">xxxxx</td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td>xxxxx</td></tr>
+      <tr><td class="l">xxxxx</td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td>xxxxx</td></tr>
+      <tr><td class="l" rowspan="2">xxxxx</td><td class="l">xxxxx</td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td>xxxxx</td></tr>
+      <tr><td class="l">xxxxx</td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td><i class="c0"></i></td><td>xxxxx</td></tr>
+      </table>
+    <div style="font-size:13px;color:var(--ink3);margin-top:3px"><i class="c2" style="width:11px;height:11px"></i> xxxxx　<i class="c1" style="width:11px;height:11px"></i> 待填充　<i class="c0" style="width:11px;height:11px"></i> xxxxx</div>
+    <div class="concl">待填充<b>待填充</b>待填充</div>
+  </div>
+  
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <div class="lead">待填充<em>待填充</em>xxxxx <em>待填充</em>待填充</div>
+    <div style="display:grid;grid-template-columns:1fr 300px;gap:14px;margin-top:10px">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="ly"><div class="lh">xxxxx<br>xxxxx</div><div class="lg"><div class="blk"><b>待填充</b><span>待填充</span></div><div class="blk"><b>待填充</b><span>待填充</span></div><div class="blk"><b>待填充</b><span>待填充</span></div><div class="blk"><b>待填充</b><span>待填充</span></div></div></div>
+        <div class="ly"><div class="lh">xxxxx<br>xxxxx</div><div class="lg"><div class="blk"><b>待填充</b><span>待填充</span></div><div class="blk"><b>待填充</b><span>待填充</span></div><div class="blk"><b>待填充</b><span>待填充</span></div><div class="blk"><b>待填充</b><span>待填充</span></div></div></div>
+        <div class="ly"><div class="lh b">xxxxx<br>xxxxx</div><div class="lg"><div class="blk w"><b>待填充</b><span>待填充</span></div><div class="blk w"><b>待填充</b><span>待填充</span></div><div class="blk w"><b>待填充</b><span>待填充</span></div><div class="blk w"><b>待填充</b><span>待填充</span></div></div></div>
+        <div class="ly"><div class="lh b">xxxxx<br>xxxxx</div><div class="lg"><div class="blk w"><b>待填充</b><span>xxxxx</span></div><div class="blk w"><b>待填充</b><span>待填充</span></div><div class="blk w"><b>待填充</b><span>待填充</span></div><div class="blk w"><b>待填充</b><span>待填充</span></div></div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="st"><div class="sh" style="background:var(--org)"><span>待填充</span></div><div class="sb" style="gap:6px"><div class="blk o"><b>待填充</b><span>待填充</span></div><div class="blk o"><b>待填充</b><span>待填充</span></div><div class="blk o"><b>待填充</b><span>待填充</span></div></div></div>
+        <div class="st" style="flex:1"><div class="sh"><span>待填充</span></div><div class="sb"><div class="tx" style="font-size:13.5px;line-height:1.7">待填充</div></div></div>
+      </div>
+    </div>
+    <div class="flw"><span>待填充</span><i>xxxxx</i><span>xxxxx</span><i>xxxxx</i><span>待填充</span><i>xxxxx</i><span>xxxxx</span><i>xxxxx</i><span>xxxxx</span><i>xxxxx</i><span>待填充</span><i>xxxxx</i><span class="o">xxxxx</span></div>
+    <div class="concl">待填充<b>待填充</b>xxxxx</div>
+  </div>
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <div class="lead">待填充<em>待填充</em>待填充</div>
+    <table class="tb" style="font-size:14.5px;margin-top:10px">
+      <tr><th style="width:118px">xxxxx</th><th style="width:220px">xxxxx</th><th style="width:420px">xxxxx</th><th>xxxxx</th></tr>
+      <tr><td class="k">xxxxx<br>xxxxx</td><td>xxxxx</td><td><div class="sp"><span class="d0">xxxxx</span><span class="d0">xxxxx</span><span class="d0">xxxxx</span><span class="d0">xxxxx</span><span class="d0">xxxxx</span></div></td><td>xxxxx</td></tr>
+      <tr><td class="k">xxxxx<br>xxxxx</td><td>xxxxx</td><td><div class="sp"><span class="d0">xxxxx</span><span class="d0">xxxxx</span><span class="d0">xxxxx</span><span class="d0">xxxxx</span><span class="d0">xxxxx</span></div></td><td>xxxxx</td></tr>
+      <tr><td class="k">xxxxx<br>xxxxx</td><td>xxxxx</td><td><div class="sp"><span class="d0">xxxxx</span><span class="d0">xxxxx</span><span class="d0">xxxxx</span><span class="d0">xxxxx</span><span class="d0">xxxxx</span></div></td><td>xxxxx</td></tr>
+      <tr class="hl"><td class="k">xxxxx</td><td>xxxxx</td><td><div class="sp"><span class="d0">xxxxx</span><span class="d0">xxxxx</span><span class="d0">xxxxx</span><span class="d0">xxxxx</span><span class="d0">xxxxx</span></div></td><td>xxxxx</td></tr>
+    </table>
+    <div style="display:flex;gap:22px;justify-content:center;margin-top:10px;font-size:14.5px"><span><i class="lg1"></i> xxxxx</span><span><i class="lg2"></i> xxxxx</span><span><i class="lg0"></i> xxxxx</span></div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:10px"><div class="gq" style="margin:0"><div class="gv">待填充</div><div><b>xxxxx</b><span>待填充</span></div></div><div class="gq" style="margin:0"><div class="gv">待填充</div><div><b>xxxxx</b><span>待填充</span></div></div><div class="gq o" style="margin:0"><div class="gv">待填充</div><div><b>xxxxx</b><span>待填充</span></div></div><div class="gq" style="margin:0"><div class="gv">待填充</div><div><b>xxxxx</b><span>待填充</span></div></div></div>
+    <div class="concl">待填充<b>待填充</b>待填充</div>
+  </div>
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <div class="lead">待填充 <em>xxxxx</em>待填充</div>
+    <div class="tlx"><div class="ln"></div>
+      <div class="nodes" style="grid-template-columns:repeat(5,1fr)">
+        <div class="nd"><div class="dt">待填充</div><div class="dot"></div><div class="cd"><b>待填充</b><p>待填充</p></div></div>
+        <div class="nd"><div class="dt">待填充</div><div class="dot"></div><div class="cd"><b>待填充</b><p>待填充</p></div></div>
+        <div class="nd"><div class="dt">待填充</div><div class="dot"></div><div class="cd"><b>待填充</b><p>待填充</p></div></div>
+        <div class="nd"><div class="dt">待填充</div><div class="dot"></div><div class="cd"><b>待填充</b><p>待填充</p></div></div>
+        <div class="nd"><div class="dt">待填充</div><div class="dot"></div><div class="cd"><b>待填充</b><p>待填充</p></div></div>
+      </div></div>
+    <div class="concl box">待填充<b>xxxxx</b>待填充</div>
+  </div>
+  
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+      <div class="st"><div class="sh"><span>xxxxx</span></div><div style="padding:12px;text-align:center;font-size:32px;font-weight:900;color:var(--navy)">xxxxx<small style="font-size:16px"> xxxxx</small></div></div>
+      <div class="st"><div class="sh"><span>xxxxx</span></div><div style="padding:12px;text-align:center;font-size:32px;font-weight:900;color:var(--navy)">xxxxx<small style="font-size:16px"> xxxxx</small></div></div>
+      <div class="st"><div class="sh"><span>xxxxx</span></div><div style="padding:12px;text-align:center;font-size:32px;font-weight:900;color:var(--navy)">xxxxx<small style="font-size:16px"> xxxxx</small></div></div>
+      <div class="st"><div class="sh" style="background:var(--org)"><span>xxxxx</span></div><div style="padding:12px;text-align:center;font-size:32px;font-weight:900;color:var(--org)">xxxxx<small style="font-size:16px">xxxxx</small></div></div>
+    </div>
+    <table class="tb" style="font-size:15px;margin-top:12px">
+      <tr><th style="text-align:left">xxxxx</th><th>xxxxx</th><th>xxxxx</th><th>xxxxx</th><th>xxxxx</th><th>xxxxx</th></tr>
+      <tr><td>xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td></tr>
+      <tr><td>xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td></tr>
+      <tr><td>xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td></tr>
+      <tr><td>xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td></tr>
+      <tr><td>xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td></tr>
+      <tr><td>xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td></tr>
+      <tr><td>xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td><td style="text-align:center">xxxxx</td></tr>
+      <tr class="hl"><td><b>xxxxx</b></td><td style="text-align:center"><b>xxxxx</b></td><td style="text-align:center"><b>xxxxx</b></td><td style="text-align:center"><b>xxxxx</b></td><td style="text-align:center"><b>xxxxx</b></td><td style="text-align:center"><b>xxxxx</b></td></tr>
+    </table>
+    <div class="concl box">待填充<b>待填充</b>待填充</div>
+  </div>
+  
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <div class="lead">xxxxx<em>待填充</em>待填充</div>
+    <div class="pg3">
+      <div class="pc"><div class="h" style="margin-top:0">xxxxx</div>
+        <div class="tk"><span>xxxxx</span><div><b>待填充</b><p>待填充</p></div></div>
+        <div class="tk"><span>xxxxx</span><div><b>待填充</b><p>待填充</p></div></div>
+        <div class="tk"><span>xxxxx</span><div><b>待填充</b><p>待填充</p></div></div>
+        <div class="tk"><span>xxxxx</span><div><b>待填充</b><p>待填充</p></div></div>
+        <div class="ex" style="margin-top:auto"><b>xxxxx</b>待填充</div></div>
+      <div class="pc mid"><svg width="420" height="400" viewBox="0 0 420 400">
+          <defs><marker id="p1" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0L9,4.5L0,9z" fill="#1f3a8a"/></marker></defs>
+          <circle cx="210" cy="200" r="70" fill="#1f3a8a"/><text x="210" y="194" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">xxxxx</text><text x="210" y="218" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">xx</text>
+          <g font-size="14.5" text-anchor="middle" font-weight="800">
+            <rect x="130" y="10" width="160" height="56" rx="8" fill="#e8f1fd" stroke="#2c5fc4" stroke-width="1.6"/><text x="210" y="34" fill="#1f3a8a">xxxxx</text><text x="210" y="54" font-size="12.5" font-weight="400" fill="#555">xxxxx</text>
+            <rect x="256" y="172" width="160" height="56" rx="8" fill="#e8f1fd" stroke="#2c5fc4" stroke-width="1.6"/><text x="336" y="196" fill="#1f3a8a">xxxxx</text><text x="336" y="216" font-size="12.5" font-weight="400" fill="#555">xxxxx</text>
+            <rect x="130" y="334" width="160" height="56" rx="8" fill="#e8f1fd" stroke="#2c5fc4" stroke-width="1.6"/><text x="210" y="358" fill="#1f3a8a">xxxxx</text><text x="210" y="378" font-size="12.5" font-weight="400" fill="#555">xxxxx</text>
+            <rect x="4" y="172" width="160" height="56" rx="8" fill="#fdf1e8" stroke="#c55a11" stroke-width="1.6"/><text x="84" y="196" fill="#c55a11">xxxxx</text><text x="84" y="216" font-size="12.5" font-weight="400" fill="#555">xxxxx</text>
+          </g>
+          <g fill="none" stroke="#1f3a8a" stroke-width="2.4"><path d="M290,44 C340,60 350,120 344,168" marker-end="url(#p1)"/><path d="M344,232 C350,290 330,340 294,356" marker-end="url(#p1)"/><path d="M128,358 C80,340 70,290 76,232" marker-end="url(#p1)"/><path d="M76,168 C70,110 90,60 126,42" marker-end="url(#p1)"/></g>
+        </svg></div>
+      <div class="pc"><div class="h" style="margin-top:0">xxxxx</div>
+        <div class="blk o" style="margin-top:8px"><b>待填充</b><span>待填充</span></div>
+        <div class="blk o" style="margin-top:8px"><b>待填充</b><span>待填充</span></div>
+        <div class="h">xxxxx</div>
+        <div class="blk" style="margin-top:8px"><b>待填充</b><span>待填充</span></div>
+        <div class="h">xxxxx</div>
+        <div class="blk w" style="margin-top:8px"><b>待填充</b><span>待填充</span></div></div>
+    </div>
+    <div class="concl">待填充<b>待填充</b>xxxxx</div>
+  </div>
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <div class="lead">xxxxx<em>待填充</em>待填充</div>
+    <div class="pg3">
+      <div class="pc"><div class="h" style="margin-top:0">xxxxx</div>
+        <div class="tk"><span>xxxxx</span><div><b>待填充</b><p>待填充</p></div></div>
+        <div class="tk"><span>xxxxx</span><div><b>待填充</b><p>待填充</p></div></div>
+        <div class="tk"><span>xxxxx</span><div><b>待填充</b><p>待填充</p></div></div>
+        <div class="tk"><span>xxxxx</span><div><b>待填充</b><p>待填充</p></div></div>
+        <div class="ex" style="margin-top:auto"><b>xxxxx</b>待填充</div></div>
+      <div class="pc mid"><svg width="420" height="400" viewBox="0 0 420 400">
+          <defs><marker id="p2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0L9,4.5L0,9z" fill="#1f3a8a"/></marker></defs>
+          <g font-size="14.5" text-anchor="middle" font-weight="800">
+            <rect x="70" y="6" width="280" height="52" rx="8" fill="#e8f1fd" stroke="#2c5fc4" stroke-width="1.6"/><text x="210" y="30" fill="#1f3a8a">xxxxx</text><text x="210" y="49" font-size="12.5" font-weight="400" fill="#555">xxxxx</text>
+            <rect x="70" y="86" width="280" height="52" rx="8" fill="#e8f1fd" stroke="#2c5fc4" stroke-width="1.6"/><text x="210" y="110" fill="#1f3a8a">xxxxx</text><text x="210" y="129" font-size="12.5" font-weight="400" fill="#555">xxxxx</text>
+            <rect x="70" y="166" width="280" height="52" rx="8" fill="#1f3a8a"/><text x="210" y="190" fill="#fff">xxxxx</text><text x="210" y="209" font-size="12.5" font-weight="400" fill="#d6e4f7">xxxxx</text>
+            <rect x="70" y="246" width="280" height="52" rx="8" fill="#e8f1fd" stroke="#2c5fc4" stroke-width="1.6"/><text x="210" y="270" fill="#1f3a8a">xxxxx</text><text x="210" y="289" font-size="12.5" font-weight="400" fill="#555">xxxxx</text>
+            <rect x="70" y="326" width="280" height="52" rx="8" fill="#fdf1e8" stroke="#c55a11" stroke-width="1.6"/><text x="210" y="350" fill="#c55a11">xxxxx</text><text x="210" y="369" font-size="12.5" font-weight="400" fill="#555">xxxxx</text>
+          </g>
+          <g stroke="#1f3a8a" stroke-width="2.4"><path d="M210,58 L210,82" marker-end="url(#p2)"/><path d="M210,138 L210,162" marker-end="url(#p2)"/><path d="M210,218 L210,242" marker-end="url(#p2)"/><path d="M210,298 L210,322" marker-end="url(#p2)"/></g>
+          <path d="M350,272 C410,272 410,192 354,192" fill="none" stroke="#c55a11" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#p2)"/><text x="398" y="236" font-size="12.5" fill="#c55a11" text-anchor="middle">xx</text>
+        </svg></div>
+      <div class="pc"><div class="h" style="margin-top:0">xxxxx</div>
+        <div class="blk o" style="margin-top:8px"><b>待填充</b><span>待填充</span></div>
+        <div class="blk o" style="margin-top:8px"><b>待填充</b><span>待填充</span></div>
+        <div class="h">xxxxx</div>
+        <div class="blk" style="margin-top:8px"><b>待填充</b><span>待填充</span></div>
+        <div class="h">xxxxx</div>
+        <div class="blk w" style="margin-top:8px"><b>待填充</b><span>待填充</span></div></div>
+    </div>
+    <div class="concl">待填充<b>待填充</b>待填充</div>
+  </div>
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <div class="lead">xxxxx<em>待填充</em>待填充</div>
+    <div class="pg3">
+      <div class="pc"><div class="h" style="margin-top:0">xxxxx</div>
+        <div class="tk"><span>xxxxx</span><div><b>待填充</b><p>待填充</p></div></div>
+        <div class="tk"><span>xxxxx</span><div><b>待填充</b><p>待填充</p></div></div>
+        <div class="tk"><span>xxxxx</span><div><b>待填充</b><p>待填充</p></div></div>
+        <div class="tk"><span>xxxxx</span><div><b>待填充</b><p>待填充</p></div></div>
+        <div class="ex" style="margin-top:auto"><b>xxxxx</b>待填充</div></div>
+      <div class="pc mid"><svg width="420" height="400" viewBox="0 0 420 400">
+          <defs><marker id="p3" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0L9,4.5L0,9z" fill="#1f3a8a"/></marker><marker id="p3r" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0L9,4.5L0,9z" fill="#c00000"/></marker></defs>
+          <rect x="10" y="6" width="400" height="44" rx="8" fill="#e8f1fd" stroke="#2c5fc4" stroke-width="1.6"/><text x="210" y="34" text-anchor="middle" font-size="14.5" font-weight="800" fill="#1f3a8a">xxxxx</text>
+          <path d="M210,50 L210,72" stroke="#1f3a8a" stroke-width="2.4" marker-end="url(#p3)"/>
+          <rect x="10" y="76" width="400" height="44" rx="8" fill="#e8f1fd" stroke="#2c5fc4" stroke-width="1.6"/><text x="210" y="104" text-anchor="middle" font-size="14.5" font-weight="800" fill="#1f3a8a">xxxxx</text>
+          <path d="M210,120 L210,142" stroke="#1f3a8a" stroke-width="2.4" marker-end="url(#p3)"/>
+          <rect x="10" y="146" width="400" height="150" rx="8" fill="#fff" stroke="#1f3a8a" stroke-width="1.6"/><text x="22" y="168" font-size="13.5" font-weight="800" fill="#1f3a8a">xxxxx</text>
+          <g font-size="13" font-weight="800" text-anchor="middle">
+            <circle cx="70" cy="214" r="20" fill="#e8f1fd" stroke="#2c5fc4"/><text x="70" y="219" fill="#1f3a8a">xx</text>
+            <circle cx="160" cy="190" r="20" fill="#e8f1fd" stroke="#2c5fc4"/><text x="160" y="195" fill="#1f3a8a">xx</text>
+            <circle cx="160" cy="250" r="20" fill="#fbe3d3" stroke="#c00000" stroke-width="2.2"/><text x="160" y="255" fill="#c00000">xx</text>
+            <circle cx="250" cy="214" r="20" fill="#e8f1fd" stroke="#2c5fc4"/><text x="250" y="219" fill="#1f3a8a">xx</text>
+            <circle cx="350" cy="214" r="24" fill="#1f3a8a"/><text x="350" y="219" fill="#fff">xx</text>
+          </g>
+          <g stroke="#2c5fc4" stroke-width="1.8"><path d="M88,206 L140,194" marker-end="url(#p3)"/><path d="M178,196 L232,208" marker-end="url(#p3)"/><path d="M268,214 L322,214" marker-end="url(#p3)"/><path d="M88,222 L140,244" marker-end="url(#p3)"/></g>
+          <path d="M180,252 C250,272 300,252 334,232" fill="none" stroke="#c00000" stroke-width="2.6" marker-end="url(#p3r)"/>
+          <text x="250" y="286" text-anchor="middle" font-size="12.5" fill="#c00000" font-weight="800">xxxxx</text>
+          <path d="M210,296 L210,318" stroke="#1f3a8a" stroke-width="2.4" marker-end="url(#p3)"/>
+          <rect x="10" y="322" width="400" height="70" rx="8" fill="#fdf1e8" stroke="#c55a11" stroke-width="1.6"/><text x="210" y="350" text-anchor="middle" font-size="14.5" font-weight="800" fill="#c55a11">xxxxx</text><text x="210" y="374" text-anchor="middle" font-size="13" fill="#555">xxxxx</text>
+        </svg></div>
+      <div class="pc"><div class="h" style="margin-top:0">xxxxx</div>
+        <div class="blk o" style="margin-top:8px"><b>待填充</b><span>待填充</span></div>
+        <div class="blk o" style="margin-top:8px"><b>待填充</b><span>待填充</span></div>
+        <div class="h">xxxxx</div>
+        <div class="blk" style="margin-top:8px"><b>待填充</b><span>待填充</span></div>
+        <div class="h">xxxxx</div>
+        <div class="blk w" style="margin-top:8px"><b>待填充</b><span>待填充</span></div></div>
+    </div>
+    <div class="concl">待填充<b>待填充</b>待填充</div>
+  </div>
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <div class="lead">xxxxx<em>待填充</em>待填充</div>
+    <div class="pg3">
+      <div class="pc"><div class="h" style="margin-top:0">xxxxx</div>
+        <div class="tk"><span>xxxxx</span><div><b>待填充</b><p>待填充</p></div></div>
+        <div class="tk"><span>xxxxx</span><div><b>xxxxx</b><p>待填充</p></div></div>
+        <div class="tk"><span>xxxxx</span><div><b>待填充</b><p>待填充</p></div></div>
+        <div class="tk"><span>xxxxx</span><div><b>xxxxx</b><p>待填充</p></div></div>
+        <div class="ex" style="margin-top:auto"><b>xxxxx</b>待填充</div></div>
+      <div class="pc mid"><div style="font-weight:800;color:var(--navy);font-size:16px;text-align:center;margin-bottom:8px">待填充</div>
+        <div class="gq"><div class="gv">待填充</div><div><b>待填充</b><span>待填充</span></div></div>
+        <div class="gq"><div class="gv">待填充</div><div><b>待填充</b><span>待填充</span></div></div>
+        <div class="gq"><div class="gv">待填充</div><div><b>xxxxx</b><span>待填充</span></div></div>
+        <div class="gq"><div class="gv">待填充</div><div><b>xxxxx</b><span>待填充</span></div></div>
+        <div class="gq o"><div class="gv">待填充</div><div><b>xxxxx</b><span>待填充</span></div></div></div>
+      <div class="pc"><div class="h" style="margin-top:0">xxxxx</div>
+        <div class="blk o" style="margin-top:8px"><b>待填充</b><span>待填充</span></div>
+        <div class="blk o" style="margin-top:8px"><b>待填充</b><span>待填充</span></div>
+        <div class="h">xxxxx</div>
+        <div class="blk" style="margin-top:8px"><b>待填充</b><span>待填充</span></div>
+        <div class="h">xxxxx</div>
+        <div class="blk w" style="margin-top:8px"><b>待填充</b><span>待填充</span></div></div>
+    </div>
+    <div class="concl">待填充<b>待填充</b>xxxxx</div>
+  </div>
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="tt"><h1>待填充</h1></div><div class="tl"></div>
+  <div class="body">
+    <div class="lead">待填充 <em>待填充</em>xxxxx<span style="font-weight:400">待填充</span></div>
+    <div class="gantt">
+      <div class="gh"><div></div><span>待填充</span><span>待填充</span><span>xxxxx</span><span>xxxxx</span><span>xxxxx</span><span>xxxxx</span><span>xxxxx</span><span>xxxxx</span><span>xxxxx</span><span>xxxxx</span><span>xxxxx</span><span>xxxxx</span></div>
+      <div class="gr"><div class="gk">待填充</div><div class="gb" style="grid-column:2 / 14">待填充</div></div>
+      <div class="gr"><div class="gk">待填充</div><div class="gb" style="grid-column:2 / 14">待填充</div></div>
+      <div class="gr"><div class="gk">待填充</div><div class="gb" style="grid-column:2 / 14">待填充</div></div>
+      <div class="gr"><div class="gk">待填充</div><div class="gb n" style="grid-column:2 / 5">xxxxx</div><div class="gb n" style="grid-column:5 / 8">xxxxx</div><div class="gb n" style="grid-column:8 / 11">待填充</div><div class="gb n" style="grid-column:11 / 14">待填充</div></div>
+      <div class="gr"><div class="gk">待填充</div><div class="gb o" style="grid-column:2 / 14">待填充</div></div>
+      <div class="gr"><div class="gk">xxxxx</div><div class="gm" style="grid-column:2 / 6">xxxxx</div><div class="gm" style="grid-column:6 / 10">xxxxx</div><div class="gm" style="grid-column:10 / 14">待填充</div></div>
+    </div>
+    <div class="concl">待填充<b>待填充</b>xxxxx</div>
+  </div>
+<div class="pn">xxxxx</div></section>
+
+<section class="slide">
+  <div class="cv"><div class="grid"></div>
+    <div class="card" style="top:220px;text-align:center">
+      <div class="t1" style="font-size:46px">待填充</div>
+      <div class="ln" style="margin:24px auto"></div>
+      <div class="m">待填充</div>
+    </div></div>
+<div class="pn">xxxxx</div></section>
+</div>
+<div class="nav">← → 翻页 · G 总览</div>
+<script>
+const S=[...document.querySelectorAll('.slide')];let i=0;
+function show(k){i=Math.max(0,Math.min(S.length-1,k));S.forEach((s,j)=>s.classList.toggle('on',j===i));}
+function fit(){document.documentElement.style.setProperty('--k',Math.min(innerWidth/1280,innerHeight/720)*0.98);}
+addEventListener('resize',fit);fit();show((parseInt(location.hash.slice(1))||1)-1);
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))show(i+1);if(['ArrowLeft','PageUp'].includes(e.key))show(i-1);if(e.key==='g'||e.key==='G')document.body.classList.toggle('grid');});
+document.addEventListener('click',e=>{if(document.body.classList.contains('grid')){const s=e.target.closest('.slide');if(s){document.body.classList.remove('grid');show(S.indexOf(s));}}else{e.clientX>innerWidth/2?show(i+1):show(i-1);}});
+</script>
+</body>
+</html>

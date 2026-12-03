@@ -218,11 +218,15 @@ PromptAtlas/
 │   └── api/                # 内容、图片、收藏、生成结果和模型代理
 ├── db/                     # D1 访问层与 Drizzle 数据结构
 ├── drizzle/                # 自动生成的 SQL 迁移
-├── public/prototype/       # 浏览器中的交互式工作区
-├── index.html              # 产品主界面源文件
-├── app.js                  # 导航、优化器和生图流程
-├── upload.js               # 上传、视觉分析、内容库与共享流程
-└── styles.css              # 产品视觉系统
+├── prototype/              # 静态原型的全部源码
+│   ├── index.html          # 产品主界面
+│   ├── styles.css          # 产品视觉系统
+│   ├── js/                 # 按顺序加载的功能脚本（核心、图片、幻灯片、配色、优化器、素材库等）
+│   ├── prompts/            # 运行时提示词：styles/ 风格包与产线各步 *.md skill
+│   └── vendor/             # 第三方库（PptxGenJS）
+├── public/prototype/       # 浏览器中的交互式工作区（由 scripts/sync-static.mjs 生成）
+├── scripts/                # sync-static.mjs 把 prototype/ 发布到 public/，另含提示词与产线校验脚本
+└── archive/                # 旧版与临时文件，已加入 .gitignore
 ```
 
 </details>

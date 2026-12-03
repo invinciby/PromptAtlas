@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="PromptAtlas 创作台：把研究想法生成论文级图片与演示幻灯片" />
+  <meta name="theme-color" content="#F2F2F7" />
+  <title>PromptAtlas · 创作台</title>
+  <link rel="icon" type="image/png" href="/brand/promptatlas-shrimp-logo.png" />
+  <link rel="apple-touch-icon" href="/brand/promptatlas-shrimp-logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="主导航">
+    <a class="brand" href="#studio">
+      <img src="/brand/promptatlas-shrimp-logo.png" alt="" width="30" height="30" />
+      <span><b>PromptAtlas</b><small>研究视觉创作台</small></span>
+    </a>
+
+    <div class="side-group">
+      <p class="group-label">创作</p>
+      <button type="button" class="rail-item active" data-view="studio">
+        <span class="rail-icon tint-blue"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg></span><span>创作台</span><i class="chev">›</i>
+      </button>
+      <button type="button" class="rail-item" data-view="image">
+        <span class="rail-icon tint-indigo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg></span><span>图片生成</span><i class="chev">›</i>
+      </button>
+      <button type="button" class="rail-item" data-view="deck">
+        <span class="rail-icon tint-purple"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M8 20h8M12 16v4"/></svg></span><span>幻灯片生成</span><i class="chev">›</i>
+      </button>
+      <button type="button" class="rail-item" data-view="color">
+        <span class="rail-icon tint-pink"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.6-2-.5-1.2.2-2.5 1.6-2.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.1"/><circle cx="10.5" cy="7" r="1.1"/><circle cx="15.5" cy="7.5" r="1.1"/></svg></span><span>配色推荐</span><i class="chev">›</i>
+      </button>
+      <button type="button" class="rail-item" data-view="optimizer">
+        <span class="rail-icon tint-orange"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16v4M17 18h4"/></svg></span><span>Prompt 优化</span><i class="chev">›</i>
+      </button>
+    </div>
+
+    <div class="side-group">
+      <p class="group-label">资料库</p>
+      <button type="button" class="rail-item" data-view="library">
+        <span class="rail-icon tint-gray"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span>素材库</span><i class="chev">›</i>
+      </button>
+    </div>
+
+    <div class="side-group side-recent">
+      <p class="group-label">最近</p>
+      <button type="button" class="recent-row" data-open-recent="deck-1">
+        <i class="recent-dot tint-purple"></i>
+        <span><b>肿瘤免疫微环境</b><small>12 页 · 幻灯片</small></span>
+      </button>
+      <button type="button" class="recent-row" data-open-recent="image-1">
+        <i class="recent-dot tint-indigo"></i>
+        <span><b>三角循环科研框架</b><small>1536×1024 · 图片</small></span>
+      </button>
+      <button type="button" class="recent-row" data-open-recent="deck-2">
+        <i class="recent-dot tint-purple"></i>
+        <span><b>开题答辩 · 研究路线</b><small>9 页 · 幻灯片</small></span>
+      </button>
+    </div>
+
+    <div class="side-foot">
+      <button type="button" class="connect-pill" id="openConnect">
+        <span class="pulse" id="connPulse"></span>
+        <span><b id="connLabel">未连接模型</b><small id="connDetail">连接后可直接出图</small></span>
+      </button>
+      <div class="account">
+        <span class="account-avatar">研</span>
+        <span><b>研究工作区</b><small>本地原型</small></span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="shell">
+    <div class="draft-banner" id="draftBanner" hidden></div>
+    <header class="topbar" id="topbar">
+      <div class="topbar-title"><b id="topTitle">创作台</b></div>
+      <div class="topbar-tools">
+        <button type="button" class="searchbar" id="paletteBtn">
+          <span aria-hidden="true">⌕</span><span class="searchbar-text">搜索</span><kbd>⌘K</kbd>
+        </button>
+        <button type="button" class="icon-btn" id="modelsBtn" aria-label="模型连接">
+          <span class="dot" id="connDot"></span>
+          <span class="icon-label">模型</span>
+        </button>
+        <button type="button" class="avatar-btn" aria-label="账号">研</button>
+      </div>
+    </header>
+
+    <div class="scroller" id="scroller">
+
+      <!-- 创作台 -->
+      <section class="view active" id="view-studio" aria-labelledby="studioTitle">
+        <header class="large-head">
+          <h1 id="studioTitle">创作台</h1>
+          <p>两条产线，一套视觉语言。写一句，选一条，参数会跟着产出留下。</p>
+        </header>
+
+        <form class="card quick-card" id="quickstartForm">
+          <label class="sr-only" for="quickPrompt">描述你要生成的内容</label>
+          <textarea id="quickPrompt" rows="2" maxlength="600" placeholder="描述你想做的图，或想讲的主题"></textarea>
+          <div class="quick-row">
+            <div class="seg" id="quickMode" role="group" aria-label="产出类型">
+              <button type="button" class="active" data-quick="image">图片</button>
+              <button type="button" data-quick="deck">幻灯片</button>
+            </div>
+            <span class="quick-hint">⌘ ↵</span>
+            <button type="submit" class="btn primary">开始生成</button>
+          </div>
+        </form>
+
+        <div class="section-head"><h2>产线</h2><span>选择一种产出</span></div>
+        <div class="pipeline-grid">
+          <button type="button" class="card pipeline-card" data-go="image">
+            <span class="pipeline-preview" data-preview="image"></span>
+            <span class="pipeline-body">
+              <span class="pipeline-title">图片生成 <em>PNG / SVG</em></span>
+              <span class="pipeline-desc">论文插图、机制示意、信息图。一次出多张方案，尺寸与配色跟着提示词走。</span>
+              <span class="pipeline-foot"><i class="tag-pill">期刊插图</i><i class="tag-pill">机制示意</i><i class="chev">›</i></span>
+            </span>
+          </button>
+
+          <button type="button" class="card pipeline-card" data-go="deck">
+            <span class="pipeline-preview deck-preview" data-preview="deck"></span>
+            <span class="pipeline-body">
+              <span class="pipeline-title">幻灯片生成 <em>PPTX</em></span>
+              <span class="pipeline-desc">给一个主题，排出完整叙事：背景、方法、结果、对比、结论。大纲可逐页改。</span>
+              <span class="pipeline-foot"><i class="tag-pill">组会汇报</i><i class="tag-pill">开题答辩</i><i class="chev">›</i></span>
+            </span>
+          </button>
+          <button type="button" class="card pipeline-card" data-go="color">
+            <span class="pipeline-preview color-preview" aria-hidden="true"><i style="background:#0C8A72"></i><i style="background:#56C0A6"></i><i style="background:#C7FCEC"></i><i style="background:#C9603B"></i><i style="background:#2F4858"></i></span>
+            <span class="pipeline-body">
+              <span class="pipeline-title">配色推荐 <em>HEX</em></span>
+              <span class="pipeline-desc">给一个主色，获取渐变、搭配色盘与明暗色阶，可一键写入图片或幻灯片提示词。</span>
+              <span class="pipeline-foot"><i class="tag-pill">渐变</i><i class="tag-pill">色盘</i><i class="chev">›</i></span>
+            </span>
+          </button>
+        </div>
+
+        <div class="section-head"><h2>最近产出</h2><button type="button" class="link" data-go="library">查看全部</button></div>
+        <div class="card list-card" id="recentTable"></div>
+      </section>
+
+      <!-- 图片生成 -->
+      <section class="view" id="view-image" aria-labelledby="imageTitle">
+        <header class="large-head with-status">
+          <div>
+            <h1 id="imageTitle">图片生成</h1>
+            <p>写完提示词就能出图；也可以先补全成期刊口径的描述。</p>
+          </div>
+          <span class="status" id="imageStatus"><i></i><span>未连接模型</span></span>
+        </header>
+
+        <div class="bench">
+          <form class="card controls" id="imageForm">
+            <div class="field">
+              <div class="field-label"><label for="imagePrompt">提示词</label><span class="field-tools"><button type="button" class="mini" id="colorBtn">配色推荐</button><button type="button" class="mini" id="polishBtn">补全描述</button></span></div>
+              <textarea id="imagePrompt" rows="5" maxlength="1200" placeholder="描述结构、主体、配色和标注语言">Publication-quality mechanism diagram: tumour-associated macrophages drive angiogenesis through VEGF signalling. Teal palette, orange emphasis, clean labels.</textarea>
+              <div class="field-note"><span id="promptCount">0 / 1200</span><span>中英文均可</span></div>
+            </div>
+
+            <div class="field">
+              <span class="field-label">风格</span>
+              <div class="pill-scroll" id="styleChips" role="group" aria-label="画面风格">
+                <button type="button" class="active" data-style="journal">期刊插图</button>
+                <button type="button" data-style="mechanism">机制示意</button>
+                <button type="button" data-style="infographic">信息图</button>
+                <button type="button" data-style="render">三维渲染</button>
+                <button type="button" data-style="sketch">手绘草图</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field-label">画面比例</span>
+              <div class="seg ratio" id="ratioSeg" role="group" aria-label="画面比例">
+                <button type="button" class="active" data-ratio="1536x1024">3:2</button>
+                <button type="button" data-ratio="1024x1024">1:1</button>
+                <button type="button" data-ratio="1024x1536">2:3</button>
+                <button type="button" data-ratio="1536x864">16:9</button>
+              </div>
+            </div>
+
+            <div class="group-rows">
+              <label class="row-field">
+                <span>模型</span>
+                <select id="imageModel">
+                  <option value="gpt-image-1">GPT Image</option>
+                  <option value="gemini-image">Gemini Image</option>
+                  <option value="flux-pro">Flux Pro</option>
+                  <option value="compatible">自定义模型</option>
+                </select>
+              </label>
+              <label class="row-field">
+                <span>质量</span>
+                <select id="imageQuality">
+                  <option value="high">高</option>
+                  <option value="medium">中</option>
+                  <option value="low">草稿</option>
+                </select>
+              </label>
+              <div class="row-field">
+                <span>数量</span>
+                <div class="stepper" id="countStepper">
+                  <button type="button" data-step="-1" aria-label="减少数量">−</button>
+                  <b id="countValue">2</b>
+                  <button type="button" data-step="1" aria-label="增加数量">＋</button>
+                </div>
+              </div>
+              <label class="row-field">
+                <span>种子</span>
+                <input id="seedInput" type="text" inputmode="numeric" placeholder="随机" />
+              </label>
+            </div>
+
+            <details class="disclosure">
+              <summary><span>负向提示词与约束</span><i class="chev">›</i></summary>
+              <div class="disclosure-body">
+                <label class="sr-only" for="negativePrompt">负向提示词</label>
+                <textarea id="negativePrompt" rows="2" placeholder="例如：避免写实照片质感、避免拼贴、避免多余文字"></textarea>
+              </div>
+            </details>
+
+          </form>
+
+          <div class="stage">
+            <div class="stage-bar">
+              <div class="seg small" id="stageView" role="group" aria-label="画布视图">
+                <button type="button" class="active" data-canvas="grid">网格</button>
+                <button type="button" data-canvas="focus">单张</button>
+              </div>
+              <span class="stage-meta" id="stageMeta">尚未生成</span>
+              <div class="stage-actions">
+                <button type="button" class="link" id="downloadAll" disabled>全部下载</button>
+                <button type="button" class="btn primary small" id="generateBtn">生成图片</button>
+              </div>
+            </div>
+
+            <div class="plate stage-plate" id="imageStage">
+              <div class="stage-empty" id="stageEmpty">
+                <div class="empty-figure" aria-hidden="true">
+                  <svg viewBox="0 0 200 120">
+                    <rect x="1" y="1" width="198" height="118" rx="10" fill="none" stroke="#D1D1D6" stroke-dasharray="4 5" />
+                    <path d="M46 60 h108" stroke="#D1D1D6" stroke-dasharray="3 4" />
+                    <path d="M100 24 v72" stroke="#D1D1D6" stroke-dasharray="3 4" />
+                    <circle cx="100" cy="60" r="22" fill="none" stroke="#007AFF" stroke-opacity=".35" />
+                  </svg>
+                </div>
+                <b>画布是空的</b>
+                <p>写一句提示词，生成结果会按比例排在这里，配色和参数一并记录。</p>
+              </div>
+              <div class="results" id="results" hidden></div>
+            </div>
+
+            <div class="filmstrip" id="filmstrip" aria-label="生成历史"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 幻灯片生成 -->
+      <section class="view" id="view-deck" aria-labelledby="deckTitle">
+        <header class="large-head with-status">
+          <div>
+            <h1 id="deckTitle">幻灯片生成</h1>
+            <p>优化已有 PPT，或从主题与文档生成新 PPT；先出 HTML，每页都能改，确认后再导出可编辑 PPTX。</p>
+          </div>
+          <span class="status" id="deckStatus"><i></i><span>待生成</span></span>
+        </header>
+
+        <div class="card flow-card" id="deckFlow">
+          <div class="flow-top">
+            <div class="seg flow-mode" id="deckMode" role="group" aria-label="生成方式">
+              <button type="button" class="active" data-deck-mode="ref">优化 PPT</button>
+              <button type="button" data-deck-mode="topic">生成 PPT</button>
+            </div>
+            <span class="flow-hint" id="flowHint">上传现有 PPT 截图或参考图，先转成 HTML 重构并优化，调整满意后再生成可编辑 PPTX。</span>
+          </div>
+          <ol class="flow-steps" data-flow="ref">
+            <li class="active" data-step="upload"><i>1</i><span><b>上传参考图与内容文档</b><small>图片必传；文档可选</small></span></li>
+            <li data-step="rebuild"><i>2</i><span><b>转为 HTML 重构</b><small>识别版式、文字与配色</small></span></li>
+            <li data-step="edit"><i>3</i><span><b>调整 HTML</b><small>逐页修改文字和样式</small></span></li>
+            <li data-step="export"><i>4</i><span><b>生成 PPTX</b><small>确认后交给导出模型</small></span></li>
+          </ol>
+          <ol class="flow-steps" data-flow="topic" hidden>
+            <li class="active" data-step="content"><i>1</i><span><b>输入内容与文档</b><small>主题、场合、页数、内容文档</small></span></li>
+            <li data-step="outline"><i>2</i><span><b>生成大纲</b><small>逐页调整并确认</small></span></li>
+            <li data-step="html"><i>3</i><span><b>生成 HTML</b><small>按确认的大纲排版</small></span></li>
+            <li data-step="edit"><i>4</i><span><b>调整 HTML</b><small>逐页修改文字和样式</small></span></li>
+            <li data-step="export"><i>5</i><span><b>生成 PPTX</b><small>确认后交给导出模型</small></span></li>
+          </ol>
+        </div>
+
+        <div class="deck-bench" id="deckBench" data-mode="ref">
+          <div class="card controls deck-controls ref-panel" id="refPanel" data-pane="ref">
+            <div class="field">
+              <span class="field-label">参考图</span>
+              <label class="drop-zone" id="refDrop" for="refFiles">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                <b>点击或拖入参考图</b>
+                <small>PNG / JPG，每张对应一页幻灯片</small>
+                <input type="file" id="refFiles" accept="image/png,image/jpeg,image/webp" multiple hidden />
+              </label>
+              <div class="ref-list" id="refList"></div>
+            </div>
+            <div class="field">
+              <span class="field-label">内容文档（可选）</span>
+              <label class="drop-zone doc-zone" for="refDocs">
+                <b>上传要写入 PPT 的文档</b>
+                <small>DOCX / PDF / TXT / MD，内容将写入对应页面</small>
+                <input type="file" id="refDocs" data-doc-list="refDocList" accept=".docx,.pdf,.txt,.md" multiple hidden />
+              </label>
+              <div class="doc-list" id="refDocList"></div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="refNote">补充说明（可选）</label>
+              <textarea id="refNote" rows="2" maxlength="300" placeholder="例如：保留原配色，标题改为中文"></textarea>
+            </div>
+            <button type="button" class="btn primary wide" id="refRebuildBtn" disabled>
+              <span>转为 HTML 重构</span><small>需先上传图片</small>
+            </button>
+          </div>
+
+          <form class="card controls deck-controls" id="deckForm" data-pane="topic" hidden>
+            <div class="field">
+              <label class="field-label" for="deckTopic">主题</label>
+              <textarea id="deckTopic" rows="3" maxlength="300">肿瘤相关巨噬细胞促进血管生成的机制与干预策略</textarea>
+            </div>
+
+            <div class="field">
+              <span class="field-label">内容文档（可选）</span>
+              <label class="drop-zone doc-zone" for="topicDocs">
+                <b>上传要写入 PPT 的文档</b>
+                <small>DOCX / PDF / TXT / MD，将据此生成大纲</small>
+                <input type="file" id="topicDocs" data-doc-list="topicDocList" accept=".docx,.pdf,.txt,.md" multiple hidden />
+              </label>
+              <div class="doc-list" id="topicDocList"></div>
+            </div>
+
+            <div class="group-rows">
+              <label class="row-field">
+                <span>场合</span>
+                <select id="deckAudience">
+                  <option value="组会汇报">组会汇报</option>
+                  <option value="开题答辩">开题答辩</option>
+                  <option value="基金申请">基金申请</option>
+                  <option value="科普讲座">科普讲座</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="field">
+              <span class="field-label">页数范围 <b class="field-value" id="pagesValue">8 – 14</b></span>
+              <div class="pages-range">
+                <input type="number" id="deckPagesMin" min="3" max="40" value="8" aria-label="最少页数" />
+                <span>–</span>
+                <input type="number" id="deckPagesMax" min="3" max="40" value="14" aria-label="最多页数" />
+              </div>
+              <label class="check-row"><input type="checkbox" id="deckPagesAuto" /> 交给模型根据内容决定页数</label>
+            </div>
+
+            <div class="field">
+              <span class="field-label">视觉风格</span>
+              <div class="seg ratio" id="deckStyles" role="group" aria-label="视觉风格">
+                <button type="button" class="active" data-deck-style="journal">极简</button>
+                <button type="button" data-deck-style="academic-blue">学术蓝</button>
+                <button type="button" data-deck-style="grid">汇报版</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field-label">内容密度</span>
+              <div class="seg ratio" id="densitySeg" role="group" aria-label="内容密度">
+                <button type="button" data-density="lean">简洁</button>
+                <button type="button" class="active" data-density="normal">标准</button>
+                <button type="button" data-density="rich">详细</button>
+              </div>
+            </div>
+
+            <button type="button" class="btn ghost wide" id="customOutlineBtn">自己写大纲</button>
+
+            <button type="submit" class="btn primary wide" id="deckBtn">
+              <span>生成大纲</span><small>下一步可逐页调整</small>
+            </button>
+          </form>
+
+          <div class="deck-stage">
+            <div class="stage-bar">
+              <div class="seg small" id="deckViewSeg" role="group" aria-label="阶段">
+                <button type="button" class="active" data-deck-view="outline">大纲</button>
+                <button type="button" data-deck-view="slide">HTML 预览</button>
+                <button type="button" data-deck-view="pptx">PPTX</button>
+              </div>
+              <span class="stage-meta" id="deckMeta">尚未生成</span>
+              <span class="draft-status" id="draftStatus" hidden></span>
+              <div class="stage-actions">
+                <button type="button" class="link" id="presentBtn" disabled>演示</button>
+                <button type="button" class="link" id="copyOutline" disabled>复制大纲</button>
+                <button type="button" class="btn ghost small" id="confirmOutlineBtn" disabled>确认大纲，生成 HTML</button>
+                <button type="button" class="btn ghost small" id="exportHtmlBtn" disabled title="打包成一个独立 .html，双击即可打开">导出 HTML</button>
+                <button type="button" class="btn primary small" id="exportBtn" disabled title="转成可编辑的 PowerPoint 文件">确认并生成可编辑 PPTX</button>
+              </div>
+            </div>
+
+            <div class="gen-progress" id="genProgress" hidden>
+              <div class="gen-progress-head">
+                <span id="genProgressLabel">生成中…</span>
+                <span id="genProgressPct">0%</span>
+              </div>
+              <div class="gen-progress-track"><i id="genProgressBar"></i></div>
+            </div>
+
+            <div class="deck-canvas" id="deckCanvas">
+              <div class="plate deck-plate" id="deckPlate">
+                <div class="stage-empty" id="deckEmpty">
+                  <div class="empty-figure" aria-hidden="true">
+                    <svg viewBox="0 0 200 120">
+                      <rect x="1" y="1" width="198" height="118" rx="10" fill="none" stroke="#D1D1D6" stroke-dasharray="4 5" />
+                      <rect x="26" y="30" width="148" height="12" rx="4" fill="#E5E5EA" />
+                      <rect x="26" y="52" width="120" height="6" rx="3" fill="#EFEFF4" />
+                      <rect x="26" y="64" width="132" height="6" rx="3" fill="#EFEFF4" />
+                      <rect x="26" y="76" width="96" height="6" rx="3" fill="#EFEFF4" />
+                      <rect x="26" y="92" width="44" height="14" rx="4" fill="#D9E9FF" />
+                    </svg>
+                  </div>
+                  <b id="deckEmptyTitle">还没有内容</b>
+                  <p id="deckEmptyText">上传参考图并点「转为 HTML 重构」；或在左侧输入主题，先生成大纲。</p>
+                </div>
+                <div class="outline-toolbar" id="outlineToolbar" hidden>
+                  <span>大纲编辑</span>
+                  <button type="button" class="mini" id="addOutlinePage">＋ 新增页</button>
+                </div>
+                <div class="outline-list" id="outlineList" hidden></div>
+                <div class="html-stage" id="htmlStage" hidden>
+                  <div class="slide-holder" id="slideHolder"></div>
+                  <div class="html-editor" id="htmlEditor">
+                    <div class="html-editor-head">
+                      <b>调整本页 HTML</b>
+                      <div class="seg small" id="htmlEditTabs" role="group" aria-label="编辑方式">
+                        <button type="button" class="active" data-edit="text">文字</button>
+                        <button type="button" data-edit="code">源码</button>
+                      </div>
+                    </div>
+                    <div class="html-revise">
+                      <div class="html-revise-head">
+                        <b>用一句话改这一页</b>
+                        <small>只重做当前页，其余页不动</small>
+                      </div>
+                      <div class="html-revise-row">
+                        <textarea id="reviseInput" rows="2" placeholder="例如：标题太长，压到 12 字以内；把下面的文字改成三栏卡片"></textarea>
+                        <button type="button" class="btn primary small" id="reviseBtn">按指令重做</button>
+                      </div>
+                      <div class="html-revise-foot">
+                        <button type="button" class="mini" id="reviseUndo" hidden>撤销上次修改</button>
+                        <span class="html-revise-status" id="reviseStatus"></span>
+                      </div>
+                    </div>
+                    <div class="html-editor-pane" data-edit-pane="text">
+                      <label class="row-field"><span>标题</span><input id="editTitle" type="text" /></label>
+                      <label class="row-field"><span>正文</span><textarea id="editBody" rows="4"></textarea></label>
+                    </div>
+                    <div class="html-editor-pane" data-edit-pane="code" hidden>
+                      <textarea id="editCode" class="code-area" rows="8" spellcheck="false"></textarea>
+                    </div>
+                    <div class="html-editor-foot">
+                      <button type="button" class="btn ghost small" id="editRevert">还原本页</button>
+                      <button type="button" class="btn primary small" id="editApply">应用修改</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="pptx-stage" id="pptxStage" hidden>
+                  <div class="pptx-card">
+                    <b>可编辑 PPTX</b>
+                    <p>把每一页的 HTML 拆成 PPTX 原生的文本框、形状和图片：文字能直接点进去改，色块和边框能拖能换色。</p>
+                    <ul class="pptx-checks">
+                      <li><i></i>文字转成真正的文本框，字号颜色按页面实际值</li>
+                      <li><i></i>卡片、色块、表格线转成形状，可改填充与描边</li>
+                      <li><i></i>配图与内联示意图按 2.5 倍分辨率转成图片</li>
+                    </ul>
+                    <div class="pptx-progress" id="pptxProgress" hidden>
+                      <div class="pptx-progress-track"><div class="pptx-progress-bar" id="pptxProgressBar"></div></div>
+                      <span id="pptxProgressText"></span>
+                    </div>
+                    <button type="button" class="btn primary small" id="pptxDone" hidden>再导一次</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="deck-side">
+                <div class="deck-side-head"><span>页面</span><span id="deckCount">0</span></div>
+                <div class="thumbs" id="thumbs"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Prompt 优化 -->
+      <section class="view" id="view-optimizer" aria-labelledby="optimizerTitle">
+        <header class="large-head with-status">
+          <div>
+            <h1 id="optimizerTitle">Prompt 优化</h1>
+            <p>把一句话的想法，补成结构完整、术语准确的生图指令。</p>
+          </div>
+          <span class="status" id="optimizerStatus"><i></i><span>本地模板</span></span>
+        </header>
+
+        <div class="bench">
+          <form class="card controls" id="optimizerForm">
+            <div class="field">
+              <div class="field-label"><label for="rawPrompt">原始描述</label><button type="button" class="mini" id="loadExample">载入示例</button></div>
+              <textarea id="rawPrompt" rows="6" maxlength="2000">绘制科研论文图：研究者、研究工具和研究对象形成三角循环，中央突出共同科研目标，使用青绿色主色和橙色强调。</textarea>
+              <div class="field-note"><span id="rawCount">0 / 2000</span><span>中英文均可</span></div>
+            </div>
+
+            <div class="field">
+              <span class="field-label">强调重点</span>
+              <div class="chips" id="focusChips" role="group" aria-label="强调重点">
+                <button type="button" class="active" data-focus="structure">结构清晰</button>
+                <button type="button" data-focus="accuracy">术语准确</button>
+                <button type="button" data-focus="layout">排版留白</button>
+                <button type="button" data-focus="palette">配色统一</button>
+              </div>
+            </div>
+
+            <div class="group-rows">
+              <label class="row-field">
+                <span>成图文字</span>
+                <select id="imageTextLanguage">
+                  <option value="英文">English</option>
+                  <option value="中文">中文</option>
+                </select>
+              </label>
+              <label class="row-field">
+                <span>优化模型</span>
+                <select id="optimizerModel">
+                  <option value="gpt-5">GPT-5</option>
+                  <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+                  <option value="claude-sonnet">Claude Sonnet</option>
+                </select>
+              </label>
+            </div>
+
+            <details class="disclosure">
+              <summary><span>锁定术语（不被改写）</span><i class="chev">›</i></summary>
+              <div class="disclosure-body">
+                <label class="sr-only" for="lockedTerms">锁定术语</label>
+                <input id="lockedTerms" type="text" placeholder="用逗号分隔，例如：VEGF-A, CSF1R, 肿瘤相关巨噬细胞" />
+              </div>
+            </details>
+
+            <button type="submit" class="btn primary wide" id="optimizeBtn">
+              <span>开始优化</span><small>可改写同一句</small>
+            </button>
+          </form>
+
+          <div class="stage">
+            <div class="stage-bar">
+              <span class="stage-meta" id="scoreMeta">完整度 —</span>
+              <div class="stage-actions">
+                <button type="button" class="link" id="copyOptimized" disabled>复制</button>
+                <button type="button" class="link" id="saveVersion" disabled>保存为素材</button>
+              </div>
+            </div>
+
+            <div class="plate optimizer-plate">
+              <div class="stage-empty" id="optimizerEmpty">
+                <div class="empty-figure" aria-hidden="true">
+                  <svg viewBox="0 0 200 120">
+                    <rect x="1" y="1" width="198" height="118" rx="10" fill="none" stroke="#D1D1D6" stroke-dasharray="4 5" />
+                    <line x1="22" y1="34" x2="132" y2="34" stroke="#C7C7CC" stroke-width="4" stroke-linecap="round" />
+                    <line x1="22" y1="50" x2="158" y2="50" stroke="#E5E5EA" stroke-width="4" stroke-linecap="round" />
+                    <line x1="22" y1="66" x2="104" y2="66" stroke="#E5E5EA" stroke-width="4" stroke-linecap="round" />
+                    <path d="M100 84 v18 M92 96 l8 8 l8 -8" stroke="#007AFF" stroke-opacity=".45" fill="none" stroke-width="2" />
+                  </svg>
+                </div>
+                <b>左边写一句就行</b>
+                <p>系统会补全构图、配色和取材口径；术语可以锁定，避免被改写。</p>
+              </div>
+
+              <div class="optimizer-result" id="optimizerResult" hidden>
+                <div class="score-row">
+                  <div class="score-big"><b id="scoreValue">—</b><span>/100 完整度</span></div>
+                  <div class="score-bars" id="scoreBars"></div>
+                </div>
+                <div class="optimized-text" id="optimizedText"></div>
+                <div class="optimizer-diff" id="optimizerDiff"></div>
+              </div>
+            </div>
+
+            <div class="optimizer-actions" id="optimizerActions" hidden>
+              <button type="button" class="btn ghost" data-from-optimizer="image">送去出图 →</button>
+              <button type="button" class="btn ghost" data-from-optimizer="deck">做成幻灯片 →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 素材库 -->
+      <section class="view" id="view-library" aria-labelledby="libraryTitle">
+        <header class="large-head">
+          <h1 id="libraryTitle">素材库</h1>
+          <p>图片、幻灯片和提示词放在一起，按类型或关键词找回来。</p>
+        </header>
+
+        <label class="search-field">
+          <span aria-hidden="true">⌕</span>
+          <span class="sr-only">搜索素材</span>
+          <input type="search" id="librarySearch" placeholder="搜索标题、提示词或场合" />
+        </label>
+
+        <div class="library-bar">
+          <div class="pill-scroll" id="libraryFilters" role="group" aria-label="素材类型">
+            <button type="button" class="active" data-filter="all">全部</button>
+            <button type="button" data-filter="image">图片</button>
+            <button type="button" data-filter="deck">幻灯片</button>
+            <button type="button" data-filter="favorite">已收藏</button>
+          </div>
+          <span class="stage-meta" id="libraryMeta">共 0 件</span>
+        </div>
+
+        <div class="library-grid" id="libraryGrid"></div>
+      </section>
+
+      <section class="view" id="view-color" aria-labelledby="colorTitle">
+        <header class="large-head">
+          <div>
+            <h1 id="colorTitle">配色推荐</h1>
+            <p>输入主色，从 ColorSpace 获取渐变、搭配色盘与明暗色阶；点色块复制 HEX，一键写入图片提示词。</p>
+          </div>
+        </header>
+
+        <div class="card controls color-controls">
+          <label class="row-field">
+            <span>主色 HEX</span>
+            <span class="key-wrap">
+              <input id="colorHexInput" type="text" value="#0C8A72" maxlength="7" spellcheck="false" autocomplete="off" />
+              <input id="colorPicker" class="color-picker-input" type="color" value="#0c8a72" aria-label="拾色器" />
+              <button type="button" id="colorFetch">获取</button>
+            </span>
+          </label>
+          <div class="alert" id="colorNote" hidden></div>
+        </div>
+
+        <div class="color-results" id="colorResults"></div>
+      </section>
+
+    </div>
+
+    <nav class="tabbar" aria-label="底部导航">
+      <button type="button" class="tab-item active" data-view="studio"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg></span><b>创作台</b></button>
+      <button type="button" class="tab-item" data-view="image"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg></span><b>图片</b></button>
+      <button type="button" class="tab-item" data-view="deck"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M8 20h8M12 16v4"/></svg></span><b>幻灯片</b></button>
+      <button type="button" class="tab-item" data-view="color"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.6-2-.5-1.2.2-2.5 1.6-2.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.1"/><circle cx="10.5" cy="7" r="1.1"/><circle cx="15.5" cy="7.5" r="1.1"/></svg></span><b>配色</b></button>
+      <button type="button" class="tab-item" data-view="optimizer"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16v4M17 18h4"/></svg></span><b>优化</b></button>
+      <button type="button" class="tab-item" data-view="library"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><b>素材库</b></button>
+    </nav>
+  </main>
+
+  <dialog class="sheet" id="connectDialog">
+    <form method="dialog" class="sheet-body" id="connectForm">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <div>
+          <h2>模型连接</h2>
+          <p>每个任务可以使用不同的服务与模型，密钥只保存在本机浏览器。</p>
+        </div>
+        <button type="button" class="icon-close" data-close-dialog aria-label="关闭">✕</button>
+      </div>
+
+      <div class="sheet-section">
+        <div class="sheet-section-head">
+          <b>服务</b>
+          <button type="button" class="mini" id="addProvider">＋ 添加服务</button>
+        </div>
+        <div class="provider-list" id="providerList"></div>
+      </div>
+
+      <div class="sheet-section">
+        <div class="sheet-section-head">
+          <b>任务分配</b>
+          <small>每个任务可以使用不同的服务与模型</small>
+        </div>
+        <div class="task-rows" id="taskRows"></div>
+      </div>
+
+      <div class="sheet-section">
+        <div class="sheet-section-head">
+          <b>本地工作区</b>
+          <small>每个任务一个文件夹，保存输入、提示词与结果</small>
+        </div>
+        <div class="workspace-row">
+          <span class="workspace-state" id="workspaceState">未设置</span>
+          <button type="button" class="mini" id="chooseWorkspace">选择文件夹</button>
+        </div>
+      </div>
+
+      <div class="alert" id="connectNote" hidden></div>
+
+      <div class="sheet-actions">
+        <button type="button" class="btn ghost" data-close-dialog>取消</button>
+        <button type="button" class="btn ghost" id="testConnection">测试</button>
+        <button type="button" class="btn primary" id="saveConnection">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="spotlight" id="paletteDialog">
+    <div class="spotlight-body">
+      <label class="search-field spotlight-search">
+        <span aria-hidden="true">⌕</span>
+        <input id="paletteInput" type="search" placeholder="跳到产线、打开最近内容" autocomplete="off" />
+        <kbd>esc</kbd>
+      </label>
+      <div class="palette-list" id="paletteList"></div>
+    </div>
+  </dialog>
+
+  <div class="present" id="present" hidden>
+    <button type="button" class="present-close" id="presentClose" aria-label="退出演示">✕</button>
+    <div class="present-stage" id="presentStage"></div>
+    <div class="present-bar"><button type="button" id="presentPrev">上一页</button><span id="presentCount">1 / 1</span><button type="button" id="presentNext">下一页</button></div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <b id="toastTitle"></b><span id="toastBody"></span>
+  </div>
+
+  <!-- 单页配图：本地文件入口 + 素材库选图 -->
+  <input type="file" id="slideImageInput" accept="image/png,image/jpeg,image/webp" multiple hidden />
+  <dialog class="sheet" id="imagePicker">
+    <div class="sheet-body">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <b>从素材库选一张图</b>
+        <button type="button" class="picker-close" data-picker-close aria-label="关闭">✕</button>
+      </div>
+      <div class="picker-grid" id="imagePickerGrid"></div>
+    </div>
+  </dialog>
+
+  <script src="js/01-core.js"></script>
+  <script src="js/02-art.js"></script>
+  <script src="js/03-deck-content.js"></script>
+  <script src="js/04-nav.js"></script>
+  <script src="js/05-image.js"></script>
+  <script src="js/06-deck.js"></script>
+  <script src="js/07-optimizer.js"></script>
+  <script src="js/08-library.js"></script>
+  <script src="js/09-connect.js"></script>
+  <script src="js/10-color.js"></script>
+  <script src="js/11-palette.js"></script>
+  <script src="js/12-boot.js"></script>
+  <script src="js/13-style.js"></script>
+  <script src="js/15-workspace.js"></script>
+  <script src="js/14-htmlgen.js"></script>
+  <script src="js/17-skills.js"></script>
+  <script src="js/18-pptx.js"></script>
+  <script src="js/19-exporthtml.js"></script>
+  <script src="js/16-draft.js"></script>
+</body>
+</html>

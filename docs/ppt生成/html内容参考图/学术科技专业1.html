@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>科技成果汇报（蓝）</title>
+<style>
+:root {
+  --blue: #0b4fa1;
+  --navy: #124281;
+  --bright: #2873c5;
+  --pale: #eef6ff;
+  --line: #b4cde7;
+  --ink: #213347;
+  --muted: #526984;
+  --red: #a92020;
+  --serif: "Songti SC", STSong, SimSun, serif;
+  --sans: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  color-scheme: light;
+  scroll-padding-top: 76px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: #eaf0f7; font-family: var(--sans); }
+.toolbar { position: sticky; top: 0; z-index: 4; background: #f9fbfe; border-bottom: 1px solid #d2deed; }
+.toolbar nav { width: min(100% - 2rem, 1200px); min-height: 58px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.toolbar h1 { margin: 0; font-size: 1rem; }
+.controls { display: flex; align-items: center; gap: .35rem; }
+.controls[hidden] { display: none; }
+button, select { min-height: 36px; border: 1px solid #c2d4e8; border-radius: 6px; background: #fff; color: #1e4671; font: inherit; font-size: .875rem; }
+button { width: 36px; cursor: pointer; font-size: 1.15rem; }
+button:disabled { opacity: .35; cursor: default; }
+select { max-width: min(44vw, 17rem); padding-inline: .35rem; cursor: pointer; }
+:focus-visible { outline: 2px solid #155ab3; outline-offset: 2px; }
+.deck { width: min(100% - 2rem, 1200px); margin: 1rem auto 2rem; display: grid; gap: 1rem; padding-bottom: max(0px, calc(100svh - 104px - min(675px, (100vw - 2rem) * .5625))); }
+.slide { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #fff; box-shadow: 0 1px 8px #173d6222; }
+.slide-canvas { position: absolute; inset: 0 auto auto 0; width: 960px; height: 540px; overflow: hidden; transform: scale(var(--slide-scale, 1)); transform-origin: top left; isolation: isolate; }
+.slide-canvas :where(h2,h3,h4,p,dl,dd,figure,ol,ul) { margin: 0; }
+.slide-content { display: grid; grid-template-rows: auto minmax(0,1fr); gap: 14px; padding: 18px 24px 21px; background: linear-gradient(150deg,#fff 44%,#f3f8fd); }
+.slide-heading { position: relative; display: flex; align-items: center; gap: 13px; min-height: 44px; padding: 0 105px 8px 0; color: var(--blue); border-bottom: 3px solid var(--blue); }
+.slide-heading::before { content: ""; width: 9px; height: 34px; flex: none; background: linear-gradient(#2873c5,#0b4fa1); }
+.slide-heading::after { content: ""; position: absolute; right: 8px; bottom: -3px; width: 82px; height: 13px; transform: skewX(-34deg); background: repeating-linear-gradient(90deg,#c9def1 0 3px,transparent 3px 9px); }
+.slide-heading h2 { font-size: 28px; line-height: 1.15; }
+.section-number { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.slide-body, .stack, .split, .cards, .panel, .figure-grid, .service-list { display: grid; min-width: 0; min-height: 0; gap: 10px; }
+.slide-body, .stack { align-content: stretch; }
+.stack-top { grid-template-rows: auto minmax(0,1fr); }
+.stack-bottom { grid-template-rows: minmax(0,1fr) auto; }
+.stack-both { grid-template-rows: auto minmax(0,1fr) auto; }
+.stack-halves { grid-template-rows: repeat(2,minmax(0,1fr)); }
+.stack-figure { grid-template-rows: minmax(0,1fr) auto; }
+.split { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.split-profile { grid-template-columns: .74fr 1fr 1.12fr; }
+.split-sidebar { grid-template-columns: 1fr 2fr; }
+.split-brief { grid-template-columns: 1fr 1.06fr; }
+.split-photos { grid-template-columns: .75fr 1.3fr; }
+.split-conditions { grid-template-columns: 1.3fr 1fr; }
+.cards { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.cards.two { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.cards.four { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.panel { border: 1px solid var(--line); border-radius: 4px; background: #ffffffec; overflow: hidden; padding: 10px; align-content: start; gap: 8px; }
+.panel.grow { grid-template-rows: auto minmax(0,1fr); align-content: stretch; }
+.panel-heading { padding: 4px 8px; border-radius: 2px; background: linear-gradient(90deg,var(--blue),var(--bright)); color: #fff; font-size: 15px; font-weight: 650; line-height: 1.25; }
+.panel p, .points { font-size: 13px; line-height: 1.46; }
+.points { display: grid; gap: 4px; padding-left: 18px; }
+.points li::marker { color: var(--blue); }
+.media-slot { display: grid; place-items: center; min-width: 0; min-height: 40px; border: 1px dashed #a1bcda; border-radius: 4px; background: repeating-linear-gradient(-45deg,#f5f9fe 0 10px,#edf5fd 10px 20px); color: var(--muted); font-size: 13px; font-weight: 600; text-align: center; padding: 8px; }
+.media-slot.compact { font-size: 11px; min-height: 34px; }
+.figure-grid { grid-auto-flow: column; grid-auto-columns: 1fr; min-height: 50px; }
+.figure-grid.vertical { grid-auto-flow: row; grid-auto-rows: 1fr; }
+.figure-entry { display: grid; grid-template-rows: minmax(0,1fr) auto; min-height: 0; gap: 5px; }
+.figure-entry figcaption { font-size: 12px; line-height: 1.3; color: var(--blue); text-align: center; }
+.callout { display: flex; align-items: flex-start; gap: 8px; min-width: 0; border: 1px solid var(--line); padding: 7px 10px; background: linear-gradient(105deg,#eff6ff,#f9fcff); font-size: 14px; line-height: 1.43; }
+.callout strong { color: var(--blue); flex: none; }
+.emphasis { color: var(--red); }
+.slide-note { padding: 7px 10px; border-left: 3px solid var(--blue); background: #edf5ff; color: var(--navy); font-size: 13px; line-height: 1.4; }
+.slide-note.strong { color: var(--red); border-color: var(--red); }
+.metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1px; overflow: hidden; border: 1px solid var(--line); background: var(--line); border-radius: 4px; text-align: center; }
+.metrics div { display: flex; flex-direction: column-reverse; padding: 9px 4px; background: #fff; }
+.metrics dt { color: var(--ink); font-size: 14px; font-weight: 650; }
+.metrics dd { color: var(--red); font-size: 27px; font-weight: 800; line-height: 1.2; }
+.profile { grid-template-rows: minmax(0,1fr) auto auto; }
+.profile h3, .profile p { text-align: center; }
+.profile h3 { font-size: 20px; color: var(--blue); }
+.timeline { display: grid; gap: 6px; padding: 0; align-content: stretch; list-style: none; }
+.timeline li { border-left: 2px solid var(--line); padding: 5px 0 5px 8px; min-height: 44px; }
+.timeline time { display: inline-block; margin-right: 6px; font-size: 12px; color: var(--blue); font-weight: 650; }
+.timeline b { font-size: 13px; color: var(--red); }
+.timeline p { margin-top: 3px; }
+.pills { display: grid; gap: 6px; padding: 0; list-style: none; }
+.pill, .label-plate { display: grid; place-items: center; padding: 5px 8px; border: 1px solid var(--line); background: var(--pale); color: var(--blue); text-align: center; font-size: 13px; line-height: 1.35; }
+.pill { border-radius: 100px; }
+.flow { display: flex; align-items: stretch; gap: 19px; padding: 0; list-style: none; }
+.flow li { position: relative; flex: 1; min-width: 0; display: grid; place-items: center; text-align: center; padding: 6px; color: var(--blue); border: 1px solid var(--line); background: var(--pale); font-size: 13px; font-weight: 650; }
+.flow li + li::before { content: ""; position: absolute; left: -15px; top: calc(50% - 4px); width: 8px; height: 8px; border-top: 2px solid var(--bright); border-right: 2px solid var(--bright); transform: rotate(45deg); }
+.equation { text-align: center; color: var(--red); font-size: 17px; font-weight: 700; }
+.method-grid { display: grid; gap: 8px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.method-grid > div { padding: 8px; background: #f3f8fd; border: 1px solid var(--line); font-size: 13px; }
+.method-grid b { color: var(--blue); }
+.mini-layers { display: grid; gap: 4px; padding: 0; list-style: none; }
+.mini-layers li { padding: 3px 9px; text-align: center; border: 1px solid var(--line); color: var(--blue); background: #e8f2fb; font-size: 12px; }
+.mini-layers li:nth-child(even) { background: #f6faff; }
+.ring-diagram { display: grid; grid-template-columns: repeat(3,1fr); grid-template-areas: ". top ." "left middle right" ". bottom ."; gap: 5px; align-items: center; text-align: center; }
+.ring-diagram > :nth-child(1) { grid-area: top; }
+.ring-diagram > :nth-child(2) { grid-area: left; }
+.ring-diagram > :nth-child(3) { grid-area: middle; color: var(--red); }
+.ring-diagram > :nth-child(4) { grid-area: right; }
+.ring-diagram > :nth-child(5) { grid-area: bottom; }
+.member-cards { display: grid; grid-template-columns: repeat(4,1fr); gap: 7px; }
+.member { display: grid; gap: 5px; text-align: center; font-size: 12px; }
+.member b { color: var(--blue); }
+.team-row { min-height: 77px; }
+.policy-list { display: grid; gap: 7px; }
+.policy-item { display: grid; grid-template-columns: 36px 1fr; gap: 8px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 3px; background: var(--pale); }
+.policy-item span { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: var(--blue); font-size: 12px; }
+.policy-item h3 { color: var(--red); font-size: 14px; }
+.policy-item p { margin-top: 2px; font-size: 13px; line-height: 1.4; }
+.results-table { width: 100%; height: 100%; table-layout: fixed; border-collapse: collapse; background: #fff; text-align: center; font-size: 13px; }
+.results-table th { color: #fff; background: var(--blue); }
+.results-table :is(th,td) { border: 1px solid var(--line); padding: 4px; }
+.results-table tbody tr:nth-child(even) { background: #f0f5fa; }
+.results-table tbody .highlight { color: var(--red); background: #fff1f1; }
+
+.cover, .outline, .promo { text-align: center; background: linear-gradient(150deg,#fff,#edf3f8 58%,#fff); }
+.cover::before, .outline::before, .promo::before { position: absolute; z-index: -1; inset: -170px -70px 195px; content: ""; transform: rotate(-13deg); border-radius: 0 0 48% 42%; background: repeating-linear-gradient(147deg,#f3f7fb 0 42px,#fbfdff 56px 88px); }
+.cover { display: grid; justify-items: center; grid-template-rows: auto 1fr auto auto; gap: 17px; padding-top: 46px; }
+.cover-kicker { width: 57%; padding: 5px; color: #1c2838; font-size: 18px; font-weight: 700; background: linear-gradient(90deg,transparent,#e8edf3,transparent); }
+.cover-title { align-self: center; font: 700 65px/1.27 var(--serif); color: var(--blue); letter-spacing: .025em; }
+.cover-person { width: 91%; margin-bottom: 36px; background: linear-gradient(90deg,transparent,var(--blue) 20% 80%,transparent) center / 100% 1px no-repeat; }
+.cover-person strong { display: inline-block; padding: 5px 25px; border-radius: 30px; background: var(--blue); color: #fff; font-size: 23px; }
+.cover-institutions { display: flex; width: 100%; min-height: 96px; padding: 12px 23px; align-items: center; justify-content: space-evenly; background: repeating-linear-gradient(124deg,#ffffff13 0 1px,transparent 1px 17px),linear-gradient(100deg,#0b66bc,#083b7b); color: #fff; font-size: 15px; }
+.cover-institutions span + span { border-left: 1px solid #ffffff90; padding-left: 14px; }
+.outline { display: grid; grid-template-rows: auto auto; gap: 45px; padding: 44px 65px 0; align-content: start; }
+.outline-title { display: flex; align-items: center; justify-content: center; gap: 18px; padding-bottom: 18px; color: var(--blue); font: 700 47px var(--serif); border-bottom: 1px solid var(--line); }
+.outline-title::before, .outline-title::after { content: ""; width: 27px; height: 37px; transform: skewX(-25deg); background: repeating-linear-gradient(90deg,#b6cce3 0 3px,transparent 3px 8px); }
+.outline-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 30px 80px; padding: 0; list-style: none; }
+.outline-grid li { position: relative; min-height: 83px; display: flex; align-items: center; gap: 15px; padding: 11px 18px; color: #607890; border: 1px solid var(--line); border-radius: 5px; background: #fff; }
+.outline-grid li span { color: #607e9e; padding-right: 14px; border-right: 1px solid var(--line); font-size: 32px; }
+.outline-grid li strong { font-size: 24px; }
+.outline-grid li::after { position: absolute; content: ""; width: 59px; height: 3px; bottom: -1px; left: 50%; transform: translateX(-50%); background: #abc3dc; }
+.outline-grid .active { color: var(--ink); border-color: #85aed6; }
+.outline-grid .active span { color: var(--blue); }
+.outline-grid .active::after { background: var(--blue); }
+.outline-wave { position: absolute; z-index: -1; left: -8%; bottom: -106px; width: 116%; height: 180px; background: linear-gradient(105deg,var(--bright),var(--navy)); border-radius: 56% 46% 0 0; transform: rotate(-4deg); }
+.promo { display: grid; align-content: center; gap: 17px; padding: 24px 34px; }
+.promo-kicker, .promo-footer { color: var(--blue); font: 700 24px var(--serif); }
+.promo-title { font: 800 102px var(--serif); color: var(--blue); padding-bottom: 17px; border-bottom: 4px solid var(--blue); border-radius: 0 0 48% 48%; }
+.promo-intro { color: var(--blue); font-size: 15px; line-height: 1.5; }
+.promo-stats { display: grid; grid-template-columns: repeat(4,1fr); }
+.promo-stats dt { font-size: 34px; color: var(--red); font-weight: 800; }
+.promo-stats dd { font-size: 15px; font-weight: 700; }
+.partners { display: grid; grid-template-columns: 1.2fr 1fr; min-height: 0; gap: 22px; padding: 20px; }
+.partner-group { min-height: 0; display: grid; gap: 10px; }
+.partners h2 { color: var(--red); text-align: center; font: 800 29px var(--serif); }
+.partner-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); grid-auto-rows: 1fr; gap: 7px; list-style: none; padding: 0; }
+.partner-grid li { display: grid; align-items: center; text-align: center; border: 1px solid var(--line); border-top: 3px solid var(--blue); border-radius: 3px; background: linear-gradient(#f5f9fe,#fff); padding: 4px; color: var(--navy); font-size: 12px; font-weight: 650; }
+.partner-grid.companies { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.partner-institutes { display: grid; justify-content: center; padding: 0; list-style: none; text-align: center; font-size: 15px; font-weight: 650; line-height: 1.45; }
+.services { display: grid; grid-template-columns: 1.7fr 1fr; padding: 23px 17px; gap: 14px; }
+.service-list { grid-template-rows: repeat(4,minmax(0,1fr)); gap: 11px; }
+.services-card { border: 1px solid var(--line); border-radius: 4px; padding: 0 8px 5px; background: #fff; }
+.services-card h2 { width: 146px; margin: 0 auto 5px; padding: 2px 6px; border-radius: 0 0 15px 15px; background: var(--blue); color: #fff; text-align: center; font-size: 15px; }
+.services-card ul { display: flex; flex-wrap: wrap; padding: 4px 0; gap: 4px 13px; list-style: none; font-size: 12px; }
+.services-card ul + ul { border-top: 1px dashed var(--line); }
+.services-card li::before { content: "›"; margin-right: 5px; color: var(--blue); font-weight: 800; }
+.promises { display: grid; align-content: start; gap: 9px; }
+.promises h2 { color: var(--red); font: 800 33px var(--serif); text-align: center; }
+.promises ul { display: grid; gap: 6px; padding-left: 15px; font-size: 14px; line-height: 1.4; }
+.promises li::marker, .promises b { color: var(--red); }
+.promises strong, .promises > p { color: var(--blue); }
+.contact { display: grid; grid-template-columns: 1fr 88px; gap: 6px; font-style: normal; }
+.contact div { padding: 5px 7px; border: 1px solid var(--line); border-radius: 3px; }
+.contact h3 { color: var(--blue); font-size: 16px; }
+.contact span { display: block; font-size: 12px; line-height: 1.5; }
+.promises > p { font-size: 11px; text-align: center; }
+@media (max-width:520px) {
+  .toolbar nav, .deck { width: calc(100% - 1rem); }
+  .toolbar h1 { font-size: .85rem; }
+  button { width: 32px; }
+}
+@page { size: 960px 540px; margin: 0; }
+@media print {
+  body { background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .toolbar { display: none; }
+  .deck { display: block; width: 960px; margin: 0; padding: 0; }
+  .slide { break-inside: avoid; break-after: page; width: 960px; height: 540px; box-shadow: none; }
+  .slide:last-child { break-after: auto; }
+  .slide-canvas { transform: none; }
+}
+
+</style>
+</head>
+<body>
+<header class="toolbar">
+  <nav aria-label="幻灯片导航">
+    <h1>科技成果汇报（蓝）</h1>
+    <div class="controls" hidden>
+      <button type="button" id="previous" aria-label="上一页" disabled>‹</button>
+      <select id="page" aria-label="跳转到指定页">
+        <option value="1">1 / 21 · 封面</option>
+        <option value="2">2 / 21 · 汇报提纲 · 个人基本情况</option>
+        <option value="3">3 / 21 · 个人基本情况</option>
+        <option value="4">4 / 21 · 科研获奖及论文成果</option>
+        <option value="5">5 / 21 · 汇报提纲 · 主要研究方向</option>
+        <option value="6">6 / 21 · 主要研究方向</option>
+        <option value="7">7 / 21 · 关键科学问题</option>
+        <option value="8">8 / 21 · 核心工艺与技术路线差异</option>
+        <option value="9">9 / 21 · 核心工艺与技术路线差异</option>
+        <option value="10">10 / 21 · 汇报提纲 · 拟开展的研究</option>
+        <option value="11">11 / 21 · 核心性能指标解释</option>
+        <option value="12">12 / 21 · N型电池技术</option>
+        <option value="13">13 / 21 · 国内 OFPV 浮体研究现状</option>
+        <option value="14">14 / 21 · 汇报提纲 · 工作基础条件</option>
+        <option value="15">15 / 21 · 研究工作条件</option>
+        <option value="16">16 / 21 · 研究工作条件</option>
+        <option value="17">17 / 21 · 研究预期成果</option>
+        <option value="18">18 / 21 · 致谢</option>
+        <option value="19">19 / 21 · 冠军演示</option>
+        <option value="20">20 / 21 · 合作伙伴</option>
+        <option value="21">21 / 21 · 服务内容与承诺</option>
+      </select>
+      <button type="button" id="next" aria-label="下一页">›</button>
+    </div>
+  </nav>
+</header>
+<main class="deck">
+<section class="slide" id="slide-1" aria-label="第 1 页，封面">
+  <div class="slide-canvas cover">
+<p class="cover-kicker">2025 国家科学技术进步奖项目答辩</p><h2 class="cover-title">高效太阳能光伏电池制备<br>科技成果汇报答辩</h2><div class="cover-person"><strong>申请人：张科研</strong></div><footer class="cover-institutions"><span>科研大学光伏科学实验室</span><span>中国科研技术大学</span><span>科研大学能源科学研究中心</span><span>中国科学院新能源研究所</span></footer>
+  </div>
+</section>
+<section class="slide" id="slide-2" aria-label="第 2 页，汇报提纲 · 个人基本情况">
+  <div class="slide-canvas outline">
+<h2 class="outline-title">汇报提纲</h2><ol class="outline-grid"><li class="active"><span>01</span><strong>个人基本情况</strong></li><li><span>02</span><strong>主要研究方向</strong></li><li><span>03</span><strong>拟开展的研究</strong></li><li><span>04</span><strong>工作基础条件</strong></li></ol><div class="outline-wave" aria-hidden="true"></div>
+  </div>
+</section>
+<section class="slide" id="slide-3" aria-label="第 3 页，个人基本情况">
+  <div class="slide-canvas slide-content">
+<header class="slide-heading"><span class="section-number">1.1</span><h2>个人基本情况</h2></header><div class="slide-body"><div class="split split-profile"><article class="panel profile"><div class="media-slot">人物照片占位</div><h3>张科研</h3><p>广东广州<br>材料科学专业博士<br><strong>中国高被引学者</strong><br>科研科技大学博导 / 讲师</p></article>
+<article class="panel grow"><h3 class="panel-heading">教育经历</h3><div class="stack stack-bottom"><ol class="timeline"><li><time>2003.09–2007.06</time><b>学士</b><p>科研理工大学物理与化学学院</p></li><li><time>2008.09–2011.06</time><b>硕士</b><p>科研科技大学物理与化学学院</p></li><li><time>2013.09–2016.06</time><b>博士</b><p>科研工程大学材料与科学学院</p></li></ol>
+<div class="figure-grid"><div class="media-slot compact">学士证书</div>
+<div class="media-slot compact">硕士证书</div>
+<div class="media-slot compact">博士证书</div></div></div></article>
+<article class="panel grow"><h3 class="panel-heading">工作经历</h3><div class="stack stack-bottom"><ol class="timeline"><li><time>2008.09–2011.06</time><b>研究助理</b><p>哥伦比亚大学材料科学与冶金系</p></li><li><time>2013.09–2016.06</time><b>研究员</b><p>新加坡理工学院材料科学系</p></li><li><time>2017.09–2019.06</time><b>博士后研究员</b><p>弗兰克·普朗克研究所（参与 ERC 项目）</p></li></ol>
+<div class="figure-grid"><div class="media-slot compact">证明文件</div>
+<div class="media-slot compact">证明文件</div>
+<div class="media-slot compact">证明文件</div>
+<div class="media-slot compact">证明文件</div></div></div></article></div></div>
+  </div>
+</section>
+<section class="slide" id="slide-4" aria-label="第 4 页，科研获奖及论文成果">
+  <div class="slide-canvas slide-content">
+<header class="slide-heading"><span class="section-number">1.2</span><h2>科研获奖及论文成果</h2></header><div class="slide-body"><div class="stack stack-top"><dl class="metrics"><div><dt>企业科研项目</dt><dd>30余项</dd></div><div><dt>国家安标认证产品</dt><dd>8项</dd></div><div><dt>登记软著</dt><dd>42余项</dd></div><div><dt>发表学术论文</dt><dd>50余篇</dd></div></dl>
+<div class="split split-brief"><div class="stack stack-halves"><article class="panel"><h3 class="panel-heading">科研获奖</h3><ul class="points"><li>高效太阳能光伏电池科技进步奖二等奖</li><li>中国新能源电力工业科学技术奖一等奖</li><li>绿色光伏发电存储技术科学技术奖三等奖</li></ul></article>
+<article class="panel"><h3 class="panel-heading">代表性论文</h3><ul class="points"><li>钙钛矿太阳能电池技术的研究进展</li><li>高性能光伏电池及其效率提高策略综述</li><li>全聚合物太阳能电池的制备</li></ul></article></div>
+<div class="figure-grid"><figure class="figure-entry"><div class="media-slot">期刊封面</div><figcaption>期刊封面</figcaption></figure>
+<figure class="figure-entry"><div class="media-slot">期刊封面</div><figcaption>期刊封面</figcaption></figure>
+<figure class="figure-entry"><div class="media-slot">论文页面</div><figcaption>论文页面</figcaption></figure></div></div></div></div>
+  </div>
+</section>
+<section class="slide" id="slide-5" aria-label="第 5 页，汇报提纲 · 主要研究方向">
+  <div class="slide-canvas outline">
+<h2 class="outline-title">汇报提纲</h2><ol class="outline-grid"><li><span>01</span><strong>个人基本情况</strong></li><li class="active"><span>02</span><strong>主要研究方向</strong></li><li><span>03</span><strong>拟开展的研究</strong></li><li><span>04</span><strong>工作基础条件</strong></li></ol><div class="outline-wave" aria-hidden="true"></div>
+  </div>
+</section>
+<section class="slide" id="slide-6" aria-label="第 6 页，主要研究方向">
+  <div class="slide-canvas slide-content">
+<header class="slide-heading"><span class="section-number">2.1</span><h2>主要研究方向</h2></header><div class="slide-body"><div class="stack stack-bottom"><div class="stack stack-halves"><div class="split"><article class="panel grow"><h3 class="panel-heading">载流子分离过程</h3><div class="split"><div class="media-slot">结构模型图</div>
+<ul class="points"><li>破坏原先由扩散运动和漂移运动产生</li><li>少子空穴移到接触区与多子复合</li></ul></div></article>
+<article class="panel grow"><h3 class="panel-heading">载流子输运过程</h3><div class="split"><div class="media-slot">载流子输运图</div>
+<p>TOPCon 电池载流子选择性收集钝化接触结构，掺杂硅薄膜层组成的叠层来形成</p></div></article></div>
+<article class="panel"><div class="split"><div class="media-slot">研究结果图</div>
+<div class="stack "><ol class="flow"><li>载流子隧穿</li><li>针孔数量增多</li><li>高质量氧化硅</li></ol>
+<p class="slide-note">传输 · 运输机制</p>
+<p class="equation">4HNO<sub>3</sub> + Si → SiO<sub>2</sub> + 4NO<sub>2</sub> + 2H<sub>2</sub>O</p>
+<p>PECVD 法有效地利用了非平衡等离子体的反应特征，从根本上改变了反应体系的能量供给方式</p></div></div></article></div>
+<p class="slide-note strong">创新成果揭示了分子界面极化调控新机制，为高性能钙钛矿太阳能电池提供新路径</p></div></div>
+  </div>
+</section>
+<section class="slide" id="slide-7" aria-label="第 7 页，关键科学问题">
+  <div class="slide-canvas slide-content">
+<header class="slide-heading"><span class="section-number">2.2</span><h2>关键科学问题</h2></header><div class="slide-body"><div class="stack stack-both"><div class="stack "><aside class="callout"><strong>研究目标</strong><p>PN 结是光伏电池的心脏，由带负电荷的 P 型区域和带正电荷的 N 型区域组成，二者形成的内建电场使电子与空穴定向移动而产生电流，金属电极栅线用于汇集电流并向外传导。</p></aside>
+<p class="slide-note">前表面的正银电极与背面的铝背场及背银电极共同构成电池的金属化结构。</p></div>
+<div class="cards"><figure class="figure-entry"><div class="media-slot">光伏实验结果图</div><figcaption>电池前表面形成的“倒金字塔”陷光结构以及氮化硅膜</figcaption></figure>
+<figure class="figure-entry"><div class="media-slot">电池结构示意图</div><figcaption>SF 电池具有工艺流程简单、技术成熟等诸多优点</figcaption></figure>
+<article class="panel"><ul class="pills"><li class="pill">Selcvtive Emitter</li><li class="pill">Aluminium Back Surface Field</li><li class="pill">Heterojunction</li><li class="pill">Passivated Emitter and Rear Contact</li><li class="pill">Tunnel Oxide Passivated Contact</li></ul></article></div>
+<p class="slide-note">在接触方式方面，金属电极与硅片接触会导致接触界面产生大量的少子复合，对转化效率产生负面影响，PERC 电池将铝背场与硅基体的面接触改为线接触。</p></div></div>
+  </div>
+</section>
+<section class="slide" id="slide-8" aria-label="第 8 页，核心工艺与技术路线差异">
+  <div class="slide-canvas slide-content">
+<header class="slide-heading"><span class="section-number">2.3</span><h2>核心工艺与技术路线差异</h2></header><div class="slide-body"><div class="stack stack-top"><aside class="callout"><strong>理论方法</strong><p>HPBC 电池结合了钝化发射极和背表面钝化接触（PERC）技术的优点，并采用了背接触设计，这种结构通常在电池的背面形成钝化接触。</p></aside>
+<div class="cards"><article class="panel grow"><h3 class="panel-heading">间接：以 Roth&Rau 设备为代表</h3><div class="media-slot">设备和结构示意图</div></article>
+<article class="panel grow"><h3 class="panel-heading">IPCVD 石英管结构</h3><div class="media-slot">设备剖面图</div></article>
+<article class="panel grow"><h3 class="panel-heading">直接：以 Centhrotherm 设备为代表</h3><div class="media-slot">设备示意图</div></article>
+<article class="panel grow"><h3 class="panel-heading">丝网印刷机（左）与丝网印刷过程</h3><div class="media-slot">设备照片</div></article>
+<article class="panel grow"><h3 class="panel-heading">硅太阳能电池的生产流程</h3><div class="media-slot">工艺流程示意图</div></article>
+<article class="panel"><h3 class="panel-heading">电池结构分层图</h3><ol class="mini-layers"><li>Glass</li><li>EVA</li><li>太阳能电池片</li><li>TPT</li><li>边框</li><li>太阳能电池片</li></ol></article></div></div></div>
+  </div>
+</section>
+<section class="slide" id="slide-9" aria-label="第 9 页，核心工艺与技术路线差异">
+  <div class="slide-canvas slide-content">
+<header class="slide-heading"><span class="section-number">2.4</span><h2>核心工艺与技术路线差异</h2></header><div class="slide-body"><div class="stack stack-top"><aside class="callout"><strong></strong><p>剥离实验 + 底面 SEM 分析揭示了应力导致的孔洞形成机制，为器件稳定性提供了微观依据。</p></aside>
+<div class="split split-conditions"><div class="stack stack-top"><div class="split"><article class="panel"><h3 class="panel-heading">设计</h3><ul class="points"><li>在蒸发 PbI₂/CsI/PbCl₂ 时，控制温度逐渐升高</li><li>使氯离子含量自底向上递增</li></ul></article>
+<article class="panel"><h3 class="panel-heading">性能</h3><ul class="points"><li>无钝化处理下，制备出 p-i-n 电池效率高达 23.0%</li><li>为蒸发法制备的同类器件中最优之一</li></ul></article></div>
+<div class="method-grid"><div><b>薄膜结构</b><p>ITO/MeO-2PACz/钙钛矿/PC₆₁BM/BCP/Ag</p></div>
+<div><b>梯度设计</b><p>290–310°C 间分段蒸发前驱体，Cl⁻ 从底部向表面递增</p></div>
+<div><b>结晶观察</b><p>PL、XRD 和 GIWAXS 等手段，分析结晶行为及应力状态</p></div>
+<div><b>器件测试</b><p>J-V 曲线、EQE、PLQY 和 SCLC 测试器件性能</p></div></div></div>
+<figure class="figure-entry"><div class="media-slot">器件结构及实验表征结果</div><figcaption>调控前驱体中氯离子空间分布，实现薄膜应力“由内而解”</figcaption></figure></div></div></div>
+  </div>
+</section>
+<section class="slide" id="slide-10" aria-label="第 10 页，汇报提纲 · 拟开展的研究">
+  <div class="slide-canvas outline">
+<h2 class="outline-title">汇报提纲</h2><ol class="outline-grid"><li><span>01</span><strong>个人基本情况</strong></li><li><span>02</span><strong>主要研究方向</strong></li><li class="active"><span>03</span><strong>拟开展的研究</strong></li><li><span>04</span><strong>工作基础条件</strong></li></ol><div class="outline-wave" aria-hidden="true"></div>
+  </div>
+</section>
+<section class="slide" id="slide-11" aria-label="第 11 页，核心性能指标解释">
+  <div class="slide-canvas slide-content">
+<header class="slide-heading"><span class="section-number">3.1</span><h2>核心性能指标解释</h2></header><div class="slide-body"><div class="stack stack-top"><aside class="callout"><strong>Power Watt</strong><p>光伏组件（PV Module）作为实现光能向电能转换的关键单元，其效率、成本、稳定性与规模化能力，决定了整个光伏系统的经济性与可持续性。</p></aside>
+<div class="split split-sidebar"><figure class="figure-entry"><div class="media-slot">光伏电池结构和器件照片</div><figcaption>钙钛矿 / 薄硅叠层电池结构示意图与实物照片</figcaption></figure>
+<div class="stack stack-halves"><article class="panel grow"><h3 class="panel-heading">钙钛矿 / 硅叠层太阳能电池</h3><div class="split"><div class="media-slot">钙钛矿与薄膜太阳能电池示意图</div>
+<div class="stack "><ol class="flow"><li>通过硅衬底减薄</li><li>柔性硅异质结电池</li></ol>
+<p class="slide-note strong">实现 26.5% 效率的柔性钙钛矿 / 硅叠层太阳能电池</p></div></div></article>
+<article class="panel grow"><h3 class="panel-heading">减薄 SHJ 电池结构示意图</h3><div class="split"><div class="media-slot">电池结构对比图</div>
+<ul class="points"><li>增加了电阻率形成多数载流子的选择性接触</li><li>通过高温退火将硅层转化为掺杂多晶硅</li></ul></div></article></div></div></div></div>
+  </div>
+</section>
+<section class="slide" id="slide-12" aria-label="第 12 页，N型电池技术：TOPCon 与 HJT">
+  <div class="slide-canvas slide-content">
+<header class="slide-heading"><span class="section-number">3.2</span><h2>N型电池技术：TOPCon 与 HJT</h2></header><div class="slide-body"><div class="stack stack-top"><div class="stack "><aside class="callout"><strong>TOPCon 电池</strong><p>TOPCon 电池的最大特征在于采用隧穿氧化硅层 + 掺杂多晶硅层的钝化接触技术。</p></aside>
+<aside class="callout"><strong>HJT 电池</strong><p>从电池结构来看，HJT 电池以 N 型硅片为衬底，首先在前后表面沉积本征氢化非晶硅（a-Si:H）薄膜作为钝化结构。</p></aside></div>
+<div class="split split-brief"><article class="panel"><h3 class="panel-heading">单晶硅绒面的制备是利用硅的各向异性腐蚀</h3><div class="stack "><ol class="mini-layers"><li>去除磷硅玻璃</li><li>减反射膜制备</li><li>检验和分级</li></ol>
+<ol class="flow"><li>激光应用</li><li>晶圆切割</li><li>性能优化</li></ol>
+<ul class="points"><li>激光边缘绝缘化处理则更加环保且节能</li><li>市场上只有碟片式激光技术能够满足这个标准</li></ul></div></article>
+<article class="panel grow"><h3 class="panel-heading">边缘绝缘</h3><div class="stack stack-top"><div class="split"><p class="slide-note">最广泛的激光工艺之一<br><b>节能环保</b></p>
+<p class="slide-note">形成微米级的 N 型掺杂膜层<br><b>避免分流</b></p></div>
+<div class="figure-grid"><figure class="figure-entry"><div class="media-slot">激光设备照片</div><figcaption>激光设备照片</figcaption></figure>
+<figure class="figure-entry"><div class="media-slot">光束分析图</div><figcaption>光束分析图</figcaption></figure></div></div></article></div></div></div>
+  </div>
+</section>
+<section class="slide" id="slide-13" aria-label="第 13 页，国内 OFPV 浮体研究现状">
+  <div class="slide-canvas slide-content">
+<header class="slide-heading"><span class="section-number">3.3</span><h2>国内 OFPV 浮体研究现状</h2></header><div class="slide-body"><div class="stack stack-top"><aside class="callout"><strong></strong><p>国内的桩基式海上光伏建设和开发规模发展较快，但 OFPV 目前基本处于理论分析、试验仿真及单浮体实证论证阶段。中国的研究学者在结构型式和新材料方面提出了多种浮体平台概念。</p></aside>
+<div class="split split-profile"><article class="panel grow"><h3 class="panel-heading">近海光伏实证试验</h3><div class="stack stack-both"><div class="stack "><span class="label-plate">OFPV 系统兆瓦级方阵</span>
+<span class="label-plate">轻质高强混凝土材料</span></div>
+<div class="media-slot">高强混凝土浮体示意图</div>
+<p class="slide-note strong">获取平台运能性能数据</p></div></article>
+<div class="figure-grid vertical"><figure class="figure-entry"><div class="media-slot">海上光伏浮体照片</div><figcaption>海上光伏浮体照片</figcaption></figure>
+<figure class="figure-entry"><div class="media-slot">试验平台照片</div><figcaption>试验平台照片</figcaption></figure>
+<figure class="figure-entry"><div class="media-slot">光伏平台照片</div><figcaption>光伏平台照片</figcaption></figure></div>
+<div class="stack stack-top"><div class="cards"><article class="panel"><h3 class="panel-heading">联合发电</h3><p>实现 OFPV 装机 20 MW</p></article>
+<article class="panel"><h3 class="panel-heading">弹性薄膜</h3><p>由高密度聚乙烯管材预制</p></article>
+<article class="panel"><h3 class="panel-heading">发电平台</h3><p>高新区海域完成性能验证</p></article></div>
+<article class="panel"><div class="ring-diagram"><span class="label-plate">HDPE 浮力环</span>
+<span class="label-plate">防护组件</span>
+<strong>六边形浮岛</strong>
+<span class="label-plate">清洗装置</span>
+<span class="label-plate">张弦式浮岛</span></div></article></div></div></div></div>
+  </div>
+</section>
+<section class="slide" id="slide-14" aria-label="第 14 页，汇报提纲 · 工作基础条件">
+  <div class="slide-canvas outline">
+<h2 class="outline-title">汇报提纲</h2><ol class="outline-grid"><li><span>01</span><strong>个人基本情况</strong></li><li><span>02</span><strong>主要研究方向</strong></li><li><span>03</span><strong>拟开展的研究</strong></li><li class="active"><span>04</span><strong>工作基础条件</strong></li></ol><div class="outline-wave" aria-hidden="true"></div>
+  </div>
+</section>
+<section class="slide" id="slide-15" aria-label="第 15 页，研究工作条件">
+  <div class="slide-canvas slide-content">
+<header class="slide-heading"><span class="section-number">4.1</span><h2>研究工作条件</h2></header><div class="slide-body"><div class="stack stack-top"><aside class="callout"><strong></strong><p>晶体硅技术的发展显示出了光伏产业的快速发展，尤其是单晶硅技术出现了显著进步。</p></aside>
+<div class="stack stack-halves"><div class="split split-conditions"><article class="panel grow team-row"><h3 class="panel-heading">科研合作团队</h3><div class="member-cards"><div class="member"><div class="media-slot compact">成员照片</div><b>张科研</b><span class="label-plate">材料学</span></div>
+<div class="member"><div class="media-slot compact">成员照片</div><b>梁科研</b><span class="label-plate">海洋学</span></div>
+<div class="member"><div class="media-slot compact">成员照片</div><b>谭科研</b><span class="label-plate">生物学</span></div>
+<div class="member"><div class="media-slot compact">成员照片</div><b>韩科研</b><span class="label-plate">材料学</span></div></div></article>
+<article class="panel"><h3 class="panel-heading">政策支持</h3><ul class="points"><li>光伏企业可享受“三免三减半”</li><li>研发资金与技术攻关专项支持</li><li>产业标准升级与产能优化</li><li>示范项目推广与应用场景拓展</li></ul></article></div>
+<article class="panel grow"><h3 class="panel-heading">中试基础平台</h3><div class="split split-sidebar"><div class="media-slot">示范平台照片</div>
+<ul class="points"><li>TOPCon/HJT 电池所需的 PECVD（等离子体增强化学气相沉积）设备、ALD（原子层沉积）设备（用于钝化层制备）。</li><li>山东钙钛矿电池中试基地配备千级洁净车间，集成狭缝涂布、真空蒸镀、激光加工全流程设备，年产能达 100 MW。</li></ul></div></article></div></div></div>
+  </div>
+</section>
+<section class="slide" id="slide-16" aria-label="第 16 页，研究工作条件">
+  <div class="slide-canvas slide-content">
+<header class="slide-heading"><span class="section-number">4.2</span><h2>研究工作条件</h2></header><div class="slide-body"><div class="stack stack-both"><div class="policy-list"><div class="policy-item"><span>01</span><div><h3>示范项目准入</h3><p>国家级智能光伏试点要求使用转换效率≥25% 的电池组件，强制推动高效技术应用。</p></div></div>
+<div class="policy-item"><span>02</span><div><h3>地方补贴</h3><p>合肥市对分布式光伏项目按 0.2–0.4 元 / 瓦补贴，优先采购本地企业的 HJT / 钙钛矿组件。</p></div></div></div>
+<article class="panel grow"><h3 class="panel-heading">人才团队：跨学科研发力量</h3><div class="figure-grid"><figure class="figure-entry"><div class="media-slot">太阳能研究设施</div><figcaption>大连化物所太阳能研究部</figcaption></figure>
+<figure class="figure-entry"><div class="media-slot">研究中心</div><figcaption>电控高效光伏技术研究中心</figcaption></figure>
+<figure class="figure-entry"><div class="media-slot">实验设施</div><figcaption>光伏工程技术研究中心</figcaption></figure></div></article>
+<p class="slide-note">高效光伏电池研究需硬件、软件、资金、人才、政策及安全环保等全要素支撑。</p></div></div>
+  </div>
+</section>
+<section class="slide" id="slide-17" aria-label="第 17 页，研究预期成果">
+  <div class="slide-canvas slide-content">
+<header class="slide-heading"><span class="section-number">4.3</span><h2>研究预期成果</h2></header><div class="slide-body"><div class="stack stack-top"><aside class="callout"><strong></strong><p>预计 2026 - 2028 年完成钙钛矿 / TOPCon 等电池效率提升、成本降低、工艺量产化及光储集成等 8 项成果，覆盖电站、建筑、柔性设备等多场景应用。</p></aside>
+<div class="split split-sidebar"><figure class="figure-entry"><div class="media-slot">电池性能研究图</div><figcaption>有机太阳能电池迅猛发展，实现了 14%~15% 光电转化效率</figcaption></figure>
+<table class="results-table" aria-label="研究预期成果"><thead><tr><th>研究成果内容</th><th>预期完成时间</th><th>成果应用</th></tr></thead><tbody><tr><td>钙钛矿效率28%</td><td>2026年底</td><td>电站、叠层电池</td></tr>
+<tr><td>TOPCon降银耗提</td><td>2026年中</td><td>各类电站</td></tr>
+<tr><td>叠层组件效率30%</td><td>2027年底</td><td>屋顶、建筑光伏</td></tr>
+<tr class="highlight"><td>钙钛矿R2R量产</td><td>2027年中</td><td>柔性设备</td></tr>
+<tr><td>CIGS量产效率21%</td><td>2026年底</td><td>弱光场景</td></tr>
+<tr><td>HJT银浆国产化降本</td><td>2026年中</td><td>加速市场应用</td></tr>
+<tr><td>电池快速测试标准</td><td>电池快速测试标准</td><td>产品评估</td></tr>
+<tr><td>光储集成提效15%</td><td>2028年初</td><td>储能电站、微网</td></tr></tbody></table></div></div></div>
+  </div>
+</section>
+<section class="slide" id="slide-18" aria-label="第 18 页，致谢">
+  <div class="slide-canvas cover">
+<p class="cover-kicker">2025 国家科学技术进步奖项目答辩</p><h2 class="cover-title">感谢各位领导专家<br>敬请批评指正！</h2><div class="cover-person"><strong>申请人：张科研</strong></div><footer class="cover-institutions"><span>科研大学光伏科学实验室</span><span>中国科研技术大学</span><span>科研大学能源科学研究中心</span><span>中国科学院新能源研究所</span></footer>
+  </div>
+</section>
+<section class="slide" id="slide-19" aria-label="第 19 页，冠军演示">
+  <div class="slide-canvas promo">
+<p class="promo-kicker">让设计不止被看见，更被记住</p>
+      <h2 class="promo-title">冠军演示</h2>
+      <p class="promo-intro">不是“完成服务”，而是“让服务成为加分项”<br>冠军的服务，是从理解你的目标开始，让演示不止是展示，更是你的说服利器。</p>
+      <dl class="promo-stats"><div><dt>200+</dt><dd>985/211大学与机构</dd></div><div><dt>1500+</dt><dd>服务科研项目数量</dd></div><div><dt>200+</dt><dd>各大奖项获得</dd></div><div><dt>90%</dt><dd>合作满意率</dd></div></dl>
+      <p class="promo-footer">极致演示，全程放心</p>
+  </div>
+</section>
+<section class="slide" id="slide-20" aria-label="第 20 页，合作伙伴">
+  <div class="slide-canvas partners">
+<div class="partner-group stack-top"><h2>高校服务伙伴</h2><ul class="partner-grid"><li>清华大学</li><li>复旦大学</li><li>东南大学</li><li>上海交通大学</li><li>武汉大学</li><li>华北理工大学</li><li>温州大学</li><li>山东理工大学</li><li>华南师范大学</li><li>湖北理工学院</li><li>济南大学</li><li>哈尔滨工业大学</li><li>长沙理工大学</li><li>南京林业大学</li><li>广东医科大学</li><li>西华师范大学</li><li>浙江大学</li><li>西华大学</li><li>天津大学</li><li>西南政法大学</li><li>西安交通大学</li><li>西南财经大学</li><li>北京师范大学</li><li>中山大学</li></ul></div>
+<div class="partner-group stack-both"><h2>研究所服务伙伴</h2><ul class="partner-institutes"><li>中国科学院物理研究所</li><li>中国科学院自动化研究所</li><li>中国科学院大气物理研究所</li><li>清华大学生命科学学院</li><li>北京大学前沿交叉学科研究院</li><li>电子科技大学科研院</li><li>中国空气动力研究与发展中心</li></ul><h2>企业服务伙伴</h2><ul class="partner-grid companies"><li>中国中车</li><li>吉林银行</li><li>中储粮</li><li>万达集团</li><li>国家电网</li><li>国药集团</li><li>瑞航空港物流</li><li>中国交建</li><li>蒙牛</li><li>格力</li></ul></div>
+  </div>
+</section>
+<section class="slide" id="slide-21" aria-label="第 21 页，服务内容与承诺">
+  <div class="slide-canvas services">
+<div class="service-list"><article class="services-card"><h2>科研奖项</h2><ul><li>自然科学奖</li><li>科学进步奖</li><li>技术发明奖</li><li>国际科学技术合作奖</li></ul><ul><li>全国创新争先奖</li><li>何梁何利基金奖</li></ul></article><article class="services-card"><h2>科研基金</h2><ul><li>国家自然科学基金</li><li>国家杰出青年科学基金</li><li>国家优秀青年科学基金</li></ul><ul><li>国家重点研发计划</li><li>863计划</li><li>博士后创新人才支持计划</li></ul></article><article class="services-card"><h2>人才计划</h2><ul><li>院士制度</li><li>千人计划</li><li>万人计划</li><li>百人计划</li><li>领军人才</li></ul><ul><li>长江学者奖励计划</li><li>国务院政府特殊津贴</li></ul></article><article class="services-card"><h2>科研合作</h2><ul><li>111计划</li><li>扬帆计划</li><li>珠江人才计划</li><li>广东特支计划</li></ul><ul><li>国家重点实验室验收</li><li>中韩青年科学家交流计划</li><li>中法青年科学家交流计划</li></ul></article></div><div class="promises">
+      <h2>我们承诺</h2><ul><li><b>一次过关：</b>逻辑清晰，规范到位，助力顺利完成科研答辩</li><li><b>专业可靠：</b>深谙基金奖项职称规范，提供针对性答辩设计</li><li><b>安全保障：</b>科研数据绝不外泄，可签协议合同，正规发票</li><li><b>免费修改：</b>不限次数免费修改，直到您百分之百满意为止</li><li><b>样稿保障：</b>提供样稿预览，<strong>不满意全额退款，合作零风险！</strong></li></ul>
+      <address class="contact"><div><h3>定制PPT请联系</h3><span>微信：waxhsxhsaw</span><span>电话：15363159338</span><span>邮箱：2844817248@qq.com</span></div><div class="media-slot compact">二维码占位</div></address>
+      <p>扫码立即咨询，免费获取答辩PPT样稿预览！</p></div>
+  </div>
+</section>
+</main>
+<script>
+  const main = document.querySelector('main');
+  const slides = Array.from(main.querySelectorAll('.slide'));
+  const selector = document.querySelector('#page');
+  const previous = document.querySelector('#previous');
+  const next = document.querySelector('#next');
+  let active = 0;
+
+  function resizeDeck() {
+    main.style.setProperty('--slide-scale', main.clientWidth / 960);
+  }
+  function update(index) {
+    active = index;
+    selector.selectedIndex = index;
+    previous.disabled = index === 0;
+    next.disabled = index === slides.length - 1;
+  }
+  function go(index) {
+    const slide = slides[index];
+    if (!slide) return;
+    history.replaceState(null, '', '#' + slide.id);
+    slide.scrollIntoView({ block: 'start' });
+    update(index);
+  }
+  function updateFromScroll() {
+    const readingLine = document.querySelector('.toolbar').getBoundingClientRect().bottom + 20;
+    const index = slides.findIndex(slide => slide.getBoundingClientRect().bottom > readingLine);
+    if (index >= 0) update(index);
+  }
+  function syncLocation() {
+    const index = slides.findIndex(slide => '#' + slide.id === location.hash);
+    if (index >= 0) go(index);
+    else updateFromScroll();
+  }
+  resizeDeck();
+  new ResizeObserver(resizeDeck).observe(main);
+  selector.addEventListener('change', () => go(selector.selectedIndex));
+  previous.addEventListener('click', () => go(active - 1));
+  next.addEventListener('click', () => go(active + 1));
+  window.addEventListener('scroll', updateFromScroll, { passive: true });
+  window.addEventListener('load', syncLocation);
+  window.addEventListener('hashchange', syncLocation);
+  document.querySelector('.controls').hidden = false;
+
+</script>
+</body>
+</html>
